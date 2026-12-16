@@ -50,8 +50,8 @@ def _code(value) -> set[str]:
     return {span for text in _forms(value) for span in re.findall(r"`[^`]+`", text)}
 
 
-def test_the_eight_languages_are_offered_and_shipped():
-    assert LANGUAGES == ["en", "tr", "de", "es", "fr", "ja", "pt-BR", "zh-Hans"]
+def test_the_nine_languages_are_offered_and_shipped():
+    assert LANGUAGES == ["en", "da", "tr", "de", "es", "fr", "ja", "pt-BR", "zh-Hans"]
     assert sorted(p.stem for p in I18N.glob("*.json")) == sorted(LANGUAGES)
 
 
