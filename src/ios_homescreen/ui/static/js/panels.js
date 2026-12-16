@@ -7,7 +7,7 @@ import { html } from "./html.js";
 import { ICON } from "./layout.js";
 import { joinList, t } from "./i18n.js";
 import { describeChange, errorText, eventText, issueText, refusalShort, relativeTime } from "./messages.js";
-import { allItems, fromView, shownApps } from "./ops.js";
+import { allItems, fromView, libraryItem, shownApps } from "./ops.js";
 import { getState, setState, useStore } from "./store.js";
 import { Icon, ItemIcon } from "./visuals.js";
 
@@ -24,14 +24,19 @@ function libraryApps(state) {
 
 function LibraryRow({ app }) {
   const icon = useRef(null);
-  const item = { type: "app", id: app.id, name: app.name, cells: 1, offloaded: Boolean(app.offloaded) };
+  const item = libraryItem(app);
   const state = getState();
+  const selected = state.selected.includes(app.id);
   const page = state.page + 1;
   // Built-in apps cannot be deleted from here, and an app still on the phone's home
   // screen goes to the App Library first (Apply).
   const deletable = app.type === "User" && !app.leaving && !state.server?.showcase;
   return html`<li
-    class="lib-row"
+    class=${`lib-row${selected ? " is-selected" : ""}`}
+    onClick=${(event) => {
+      if (event.target.closest("button")) return;
+      if (state.selecting || event.ctrlKey || event.metaKey) actions.toggleSelected(item);
+    }}
     onPointerDown=${(event) => {
       if (event.target.closest("button")) return;
       startPress(event, { item, from: null, fromLibrary: true, el: icon.current, w: ICON, h: ICON });

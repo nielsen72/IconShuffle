@@ -8,7 +8,7 @@
 // drop target changes, and the phone renders the preview from it (preview.js).
 
 import * as L from "./layout.js";
-import { STUCK, blockReason, canMerge, getList } from "./ops.js";
+import { STUCK, blockReason, canMerge, getList, locate, pick } from "./ops.js";
 import { refusalShort } from "./messages.js";
 import { baseFor } from "./preview.js";
 import { getState, setState } from "./store.js";
@@ -115,12 +115,23 @@ function begin(source, startX, startY) {
   hint.className = "drag-hint";
   hint.hidden = true;
   ghost.appendChild(hint);
+  const state = getState();
+  const picked = state.selected.includes(source.item.id) ? pick(state.draft, state.apps, state.selected) : [];
+  const items = picked.length > 1 ? picked : [source.item];
+  if (items.length > 1) {
+    const count = document.createElement("div");
+    count.className = "drag-count";
+    count.textContent = String(items.length);
+    ghost.appendChild(count);
+  }
   document.body.appendChild(ghost);
   document.body.classList.add("is-dragging");
   drag = {
     item: source.item,
+    items,
     from: source.from,
-    fromLibrary: Boolean(source.fromLibrary),
+    // Nothing to send to the App Library when everything comes from there.
+    fromLibrary: !items.some((item) => locate(state.draft, item.id)),
     offsetX,
     offsetY,
     ghost,
@@ -132,7 +143,7 @@ function begin(source, startX, startY) {
     mergeCandidate: null,
   };
   setState({
-    drag: { item: source.item, from: source.from, fromLibrary: drag.fromLibrary, target: null },
+    drag: { item: source.item, items, from: source.from, fromLibrary: drag.fromLibrary, target: null },
     menu: null,
     drawer: null,
   });
@@ -207,9 +218,9 @@ function evaluate() {
 }
 
 function libraryTarget() {
-  const item = drag.item;
   if (drag.fromLibrary) return null;
-  if (item.type === "folder") return { zone: "library", invalid: { code: "folder_to_library" } };
+  const item = drag.items.find((x) => STUCK.has(x.type)) || drag.item;
+  if (drag.items.some((x) => x.type === "folder")) return { zone: "library", invalid: { code: "folder_to_library" } };
   if (STUCK.has(item.type)) {
     return {
       zone: "library",
@@ -277,7 +288,7 @@ function overScreen(screen) {
 function mergeOrHold(shown, boxes, c, px, py, current) {
   const onIcon = (box) => px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h;
   const hit = shown.findIndex((item, i) => !item.ghost && onIcon(boxes[i]));
-  if (hit >= 0 && canMerge(drag.item, shown[hit]) && L.inCentre(boxes[hit], px, py)) {
+  if (hit >= 0 && drag.items.every((item) => canMerge(item, shown[hit])) && L.inCentre(boxes[hit], px, py)) {
     const targetId = shown[hit].id;
     if (drag.target?.zone === "merge" && drag.target.targetId === targetId) return null;
     if (drag.mergeCandidate !== targetId) {
@@ -294,6 +305,10 @@ function mergeOrHold(shown, boxes, c, px, py, current) {
   return hit >= 0 ? 380 : 110;
 }
 
+function ghosts() {
+  return drag.items.map((item) => ({ ...item, ghost: true }));
+}
+
 function currentIndex(c) {
   const t = drag.target;
   return t && !t.invalid && t.zone !== "merge" && sameContainer(t.c, c) ? t.index : null;
@@ -304,11 +319,11 @@ function pageTarget(state, gx, gy, px, py) {
   const c = { s: "page", p: state.page };
   const others = base.pages[state.page] || [];
   const current = currentIndex(c);
-  const shown = current == null ? others : [...others.slice(0, current), { ...drag.item, ghost: true }, ...others.slice(current)];
+  const shown = current == null ? others : [...others.slice(0, current), ...ghosts(), ...others.slice(current)];
   const positions = L.pack(shown);
   const delay = mergeOrHold(shown, positions.map(L.cellBox), c, px, py, current);
   if (delay === null) return;
-  const reason = blockReason(base, drag.item, c);
+  const reason = blockReason(base, drag.items, c);
   if (reason) return setTarget({ zone: "page", c, invalid: reason });
   const index = L.bestPageIndex(others, drag.item, gx, gy, current);
   propose({ zone: "page", c, index }, delay);
@@ -318,10 +333,10 @@ function dockTarget(state, px, py) {
   const base = baseFor(state);
   const c = { s: "dock" };
   const current = currentIndex(c);
-  const shown = current == null ? base.dock : [...base.dock.slice(0, current), { ...drag.item, ghost: true }, ...base.dock.slice(current)];
+  const shown = current == null ? base.dock : [...base.dock.slice(0, current), ...ghosts(), ...base.dock.slice(current)];
   const delay = mergeOrHold(shown, L.dockBoxes(shown.length), c, px, py, current);
   if (delay === null) return;
-  const reason = blockReason(base, drag.item, c);
+  const reason = blockReason(base, drag.items, c);
   if (reason) return setTarget({ zone: "dock", c, invalid: reason });
   propose({ zone: "dock", c, index: L.bestDockIndex(base.dock.length, px) }, delay);
 }
@@ -330,7 +345,7 @@ function folderTarget(state, gx, gy, px) {
   const folder = state.openFolder;
   const base = baseFor(state);
   const c = { s: "folder", fid: folder.id, fp: folder.page };
-  const reason = blockReason(base, drag.item, c);
+  const reason = blockReason(base, drag.items, c);
   if (reason) return setTarget({ zone: "folder", c, invalid: reason });
   if (px < 10 || px > L.FOLDER_W - 10) {
     const step = px < 10 ? -1 : 1;
@@ -360,7 +375,7 @@ function teardown() {
 
 function finish() {
   const state = getState();
-  const result = { item: drag.item, from: drag.from, fromLibrary: drag.fromLibrary };
+  const result = { item: drag.item, items: drag.items, from: drag.from, fromLibrary: drag.fromLibrary };
   const target = drag.pending || drag.target;
   const base = baseFor(state);
   teardown();

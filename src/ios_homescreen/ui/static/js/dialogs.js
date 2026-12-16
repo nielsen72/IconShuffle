@@ -6,7 +6,8 @@ import { FoldersDialog } from "./folders.js";
 import { html } from "./html.js";
 import { t } from "./i18n.js";
 import { describeChange, errorText, eventText, formatDate, issueText, relativeTime } from "./messages.js";
-import { REMOVABLE, STUCK, allItems, blockReason, locate, removeId } from "./ops.js";
+import { MAX_PAGES } from "./layout.js";
+import { FOLDABLE, REMOVABLE, STUCK, allItems, blockReason, locate, removeAll, removeId, tidyFolders } from "./ops.js";
 import { renderCode } from "./phone.js";
 import { getState, setState, useStore } from "./store.js";
 
@@ -345,6 +346,36 @@ function menuEntries(item) {
   return entries;
 }
 
+function manyEntries(items) {
+  const { draft } = getState();
+  const base = tidyFolders(removeAll(draft, items));
+  const move = (label, c) => {
+    const blocked = blockReason(base, items, c);
+    return {
+      label: blocked ? t(blocked.code === "dock_full" ? "menu.full" : "menu.no_room", { label }) : label,
+      disabled: Boolean(blocked),
+      run: () => actions.moveMany(items, c),
+    };
+  };
+  const entries = draft.pages.map((_, p) => move(t("menu.to_page", { page: p + 1 }), { s: "page", p }));
+  if (draft.pages.length < MAX_PAGES) entries.push(move(t("phone.new_page"), { s: "page", p: draft.pages.length }));
+  entries.push(move(t("menu.to_dock"), { s: "dock" }));
+  if (items.every((item) => FOLDABLE.has(item.type))) {
+    entries.push({ separator: true });
+    entries.push({ label: t("menu.new_folder"), run: () => actions.manyIntoNewFolder(items) });
+    for (const folder of [...base.dock, ...base.pages.flat()].filter((item) => item.type === "folder")) {
+      if (folder.pages.flat().length) {
+        entries.push({ label: t("menu.to_folder", { name: folder.name }), run: () => actions.manyIntoFolder(items, folder) });
+      }
+    }
+  }
+  if (items.some((item) => locate(draft, item.id))) {
+    entries.push({ separator: true });
+    entries.push({ label: t("menu.to_library"), run: () => actions.manyToLibrary(items) });
+  }
+  return entries;
+}
+
 export function ContextMenu() {
   const state = useStore();
   const menu = state.menu;
@@ -374,10 +405,14 @@ export function ContextMenu() {
     });
   }, [menu]);
   if (!menu) return null;
-  const entries = menuEntries(menu.item);
+  // On a selected item, or from the selection bar, the menu is about all of them.
+  const picked = menu.many || state.selected.includes(menu.item.id) ? actions.selectedItems() : [];
+  const many = menu.many || picked.length > 1;
+  if (many && !picked.length) return null;
+  const entries = many ? manyEntries(picked) : menuEntries(menu.item);
   const style = { left: `${(position || menu).x}px`, top: `${(position || menu).y}px`, visibility: position ? "visible" : "hidden" };
   return html`<div class="menu" role="menu" ref=${box} style=${style}>
-    <div class="menu-title">${menu.item.name}</div>
+    <div class="menu-title">${many ? t("select.count", { count: picked.length }) : menu.item.name}</div>
     ${entries.map((entry) =>
       entry.separator
         ? html`<div class="menu-sep"></div>`

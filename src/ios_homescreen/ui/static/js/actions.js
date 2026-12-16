@@ -23,6 +23,8 @@ initState({
   page: 0,
   openFolder: null,
   drag: null,
+  selecting: false,
+  selected: [],
   dragPages: null,
   check: { ok: true, issues: [], changes: [], summary: null, dirty: false, pending: false },
   job: null,
@@ -174,6 +176,8 @@ function adopt(server, { reset }) {
       future: [],
       page: clampPage(state.page, draft),
       openFolder: null,
+      selecting: false,
+      selected: [],
     });
   }
   setState(patch);
@@ -458,7 +462,8 @@ export async function makeFolders(groups) {
 }
 
 export function dropItem(source, target, base) {
-  const { item } = source;
+  const { item, items } = source;
+  if (items.length > 1) return dropMany(items, target, base);
   if (target.zone === "library") {
     if (ops.STUCK.has(item.type)) return stuckHint(item);
     if (ops.REMOVABLE.has(item.type)) return askRemove(item, base);
@@ -478,6 +483,77 @@ export function dropItem(source, target, base) {
   const draft = ops.insert(base, target.c, target.index, item);
   if (target.c.s === "page") setState({ page: target.c.p });
   commit(draft);
+}
+
+// ------------------------------------------------------------------ several at once
+
+export function selectedItems() {
+  const { draft, apps, selected } = getState();
+  return draft && selected.length ? ops.pick(draft, apps, selected) : [];
+}
+
+export function toggleSelected(item) {
+  if (!ops.selectable(item)) return toast(t("select.no_widgets"), { tone: "warning" });
+  setState(({ selected }) => ({
+    selecting: true,
+    selected: selected.includes(item.id) ? selected.filter((id) => id !== item.id) : [...selected, item.id],
+    menu: null,
+  }));
+}
+
+export function startSelecting() {
+  setState({ selecting: true, selected: [] });
+}
+
+export function stopSelecting() {
+  setState({ selecting: false, selected: [], menu: null });
+}
+
+function dropMany(items, target, base) {
+  if (target.zone === "library") return manyToLibrary(items);
+  let draft;
+  if (target.zone === "merge") draft = ops.mergeInto(base, target.targetId, items, t("folder.new_name")).draft;
+  else draft = ops.insert(base, target.c, target.index, items);
+  if (target.c.s === "page") setState({ page: target.c.p });
+  stopSelecting();
+  commit(draft);
+}
+
+export function moveMany(items, c) {
+  const base = ops.tidyFolders(ops.removeAll(getState().draft, items));
+  const reason = ops.blockReason(base, items, c);
+  if (reason) return showProblem(reason);
+  dropMany(items, { zone: c.s, c, index: ops.getList(base, c).length }, base);
+}
+
+export function manyIntoFolder(items, folder) {
+  dropMany(items, { zone: "merge", c: {}, targetId: folder.id }, ops.removeAll(getState().draft, items));
+}
+
+// The new folder goes where the first of them was on a page, else last on this page.
+export function manyIntoNewFolder(items) {
+  const state = getState();
+  const base = ops.removeAll(state.draft, items);
+  const folder = { type: "folder", id: ops.newFolderId(), name: t("folder.new_name"), cells: 1, pages: [items] };
+  const where = items.map((item) => ops.locate(state.draft, item.id)).find((found) => found?.c.s === "page");
+  const c = where ? where.c : { s: "page", p: state.page };
+  const gone = new Set(items.map((item) => item.id));
+  const index = where ? state.draft.pages[c.p].slice(0, where.i).filter((x) => !gone.has(x.id)).length : Infinity;
+  const reason = ops.blockReason(base, folder, c);
+  if (reason) return showProblem(reason);
+  stopSelecting();
+  commit(ops.insert(base, c, index, folder));
+  setState({ page: c.p, openFolder: { id: folder.id, page: 0, editing: true } });
+}
+
+export function manyToLibrary(items) {
+  const draft = getState().draft;
+  if (items.some((item) => item.type === "folder")) return showProblem({ code: "folder_to_library" });
+  const stuck = items.find((item) => ops.STUCK.has(item.type));
+  if (stuck) return stuckHint(stuck);
+  const count = items.filter((item) => ops.locate(draft, item.id)).length;
+  stopSelecting();
+  if (count) commit(ops.removeAll(draft, items), { label: t("toast.many_to_library", { count }) });
 }
 
 export function showProblem(problem) {
@@ -524,7 +600,7 @@ export function addFromLibrary(app) {
   const state = getState();
   if (!state.draft) return;
   const page = state.draft.pages[state.page] || [];
-  const item = { type: "app", id: app.id, name: app.name, cells: 1, offloaded: Boolean(app.offloaded) };
+  const item = ops.libraryItem(app);
   if (pageCells(page) + 1 > PAGE_CELLS) {
     return showProblem({ code: "page_full", refused: true, location: { page: state.page + 1 }, details: { cells: PAGE_CELLS + 1, capacity: PAGE_CELLS } });
   }

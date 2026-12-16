@@ -133,7 +133,8 @@ function App() {
       } else if (s.dialog || s.menu) {
         return;
       } else if (event.key === "Escape") {
-        if (s.openFolder) actions.closeFolder();
+        if (s.selecting) actions.stopSelecting();
+        else if (s.openFolder) actions.closeFolder();
         else if (s.drawer) setState({ drawer: null });
       } else if (event.key === "ArrowLeft" && !s.openFolder) {
         actions.goToPage(s.page - 1);

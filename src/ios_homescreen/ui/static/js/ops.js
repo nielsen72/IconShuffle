@@ -4,7 +4,7 @@
 //
 // A place ("container") is { s: "dock" } | { s: "page", p } | { s: "folder", fid, fp }.
 
-import { DOCK_SLOTS, FOLDER_SLOTS, PAGE_CELLS, cells, pageCells } from "./layout.js";
+import { DOCK_SLOTS, FOLDER_SLOTS, PAGE_CELLS, pageCells } from "./layout.js";
 
 export const FOLDABLE = new Set(["app", "webclip", "webapp"]);
 // Widgets can be removed, after a confirmation; they cannot be put back from here.
@@ -99,9 +99,10 @@ export function removeId(draft, id) {
   return { draft: setList(draft, where.c, list), item: where.item, from: where };
 }
 
+// `item` is one item, or a list that goes in together (also in mergeInto and blockReason).
 export function insert(draft, c, index, item) {
   const list = [...getList(draft, c)];
-  list.splice(Math.max(0, Math.min(index, list.length)), 0, item);
+  list.splice(Math.max(0, Math.min(index, list.length)), 0, ...[item].flat());
   return setList(draft, c, list);
 }
 
@@ -142,13 +143,14 @@ export function mergeInto(draft, targetId, item, name = "New Folder") {
   if (target.type === "folder") {
     const last = target.pages.length - 1;
     const pages = target.pages.map((page) => [...page]);
-    if (pages[last].length >= FOLDER_SLOTS) pages.push([item]);
-    else pages[last].push(item);
+    // More than fit on the folder's page flow on to new ones (tidyFolders).
+    if (pages[last].length >= FOLDER_SLOTS) pages.push([item].flat());
+    else pages[last].push(...[item].flat());
     const list = [...getList(draft, where.c)];
     list[where.i] = { ...target, pages };
     return { draft: setList(draft, where.c, list), folderId: target.id };
   }
-  const folder = { type: "folder", id: newFolderId(), name, cells: 1, pages: [[target, item]] };
+  const folder = { type: "folder", id: newFolderId(), name, cells: 1, pages: [[target, ...[item].flat()]] };
   const list = [...getList(draft, where.c)];
   list[where.i] = folder;
   return { draft: setList(draft, where.c, list), folderId: folder.id };
@@ -191,28 +193,58 @@ export function removePage(draft, p) {
 
 // Why `item` cannot go into `c` of `draft` (without the item), or null if it can.
 export function blockReason(draft, item, c) {
+  const items = [item].flat();
+  const widget = items.some((x) => x.type === "widget");
+  const folder = items.some((x) => x.type === "folder");
   if (c.s === "dock") {
-    if (item.type === "widget") return { code: "widget_in_dock" };
-    if (draft.dock.length >= DOCK_SLOTS) {
-      return { code: "dock_full", refused: true, details: { count: draft.dock.length + 1, capacity: DOCK_SLOTS } };
-    }
-    return null;
+    if (widget) return { code: "widget_in_dock" };
+    const count = draft.dock.length + items.length;
+    return count > DOCK_SLOTS ? { code: "dock_full", refused: true, details: { count, capacity: DOCK_SLOTS } } : null;
   }
   if (c.s === "folder") {
-    if (item.type === "widget") return { code: "widget_in_folder" };
-    if (item.type === "folder") return { code: "nested_folder" };
+    if (widget) return { code: "widget_in_folder" };
+    if (folder) return { code: "nested_folder" };
     return null;
   }
-  const used = pageCells(draft.pages[c.p] || []);
-  if (used + cells(item) > PAGE_CELLS) {
+  const used = pageCells([...(draft.pages[c.p] || []), ...items]);
+  if (used > PAGE_CELLS) {
     return {
       code: "page_full",
       refused: true,
       location: { page: c.p + 1 },
-      details: { cells: used + cells(item), capacity: PAGE_CELLS },
+      details: { cells: used, capacity: PAGE_CELLS },
     };
   }
   return null;
+}
+
+// Widgets differ in size, so they are moved one at a time.
+export function selectable(item) {
+  return item.type !== "widget";
+}
+
+// The items with these ids: home screen order first, then the ones only in the App
+// Library. An item inside a folder that is picked as well goes along with its folder.
+export function pick(draft, apps, ids) {
+  const wanted = new Set(ids);
+  const found = [];
+  const visit = (item) => {
+    if (wanted.has(item.id)) found.push(item);
+    else if (item.type === "folder") item.pages.flat().forEach(visit);
+  };
+  draft.dock.forEach(visit);
+  draft.pages.flat().forEach(visit);
+  const shown = new Set(allItems(draft).map((item) => item.id));
+  for (const app of apps) if (wanted.has(app.id) && !shown.has(app.id)) found.push(libraryItem(app));
+  return found;
+}
+
+export function libraryItem(app) {
+  return { type: "app", id: app.id, name: app.name, cells: 1, offloaded: Boolean(app.offloaded) };
+}
+
+export function removeAll(draft, items) {
+  return items.reduce((next, item) => removeId(next, item.id).draft, draft);
 }
 
 // Ids of apps that are on the home screen (folders included).

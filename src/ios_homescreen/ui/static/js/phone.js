@@ -36,12 +36,21 @@ function HomeItem({ item, box, where, inDock = false, merge = false }) {
   }
   const press = (event) =>
     startPress(event, { item, from: where, el: tile.current, w: box.w, h: box.h });
-  const click = () => {
+  const selected = state.selected.includes(item.id);
+  const click = (event) => {
+    if (state.selecting || event.ctrlKey || event.metaKey) return actions.toggleSelected(item);
     if (item.type === "folder") actions.openFolder(item.id);
   };
   const keydown = (event) => {
     if (event.key === "Enter" && item.type === "folder") actions.openFolder(item.id);
-    if (event.key === "Delete" || event.key === "Backspace") actions.sendAway(item);
+    if (event.key === " ") {
+      event.preventDefault();
+      actions.toggleSelected(item);
+    }
+    if (event.key === "Delete" || event.key === "Backspace") {
+      if (selected) actions.manyToLibrary(actions.selectedItems());
+      else actions.sendAway(item);
+    }
     if (event.key === "ContextMenu") {
       const rect = tile.current.getBoundingClientRect();
       setState({ menu: { x: rect.right, y: rect.top, item } });
@@ -50,7 +59,7 @@ function HomeItem({ item, box, where, inDock = false, merge = false }) {
   const label = item.type === "widget" ? widgetLabel(item) : item.name;
   const title = item.type === "widget" ? t("phone.widget_label", { name: label }) : item.name;
   return html`<div
-    class=${`item item-${item.type}${flash ? " is-flash" : ""}${merge ? " is-merge" : ""}${inDock ? " in-dock" : ""}`}
+    class=${`item item-${item.type}${flash ? " is-flash" : ""}${selected ? " is-selected" : ""}${merge ? " is-merge" : ""}${inDock ? " in-dock" : ""}`}
     style=${style}
     data-id=${item.id}
   >
@@ -60,6 +69,7 @@ function HomeItem({ item, box, where, inDock = false, merge = false }) {
       tabindex="0"
       role="button"
       aria-label=${title}
+      aria-pressed=${state.selecting ? String(selected) : undefined}
       title=${inDock ? title : undefined}
       onPointerDown=${press}
       onClick=${click}
@@ -280,6 +290,20 @@ export function renderCode(text) {
   return text.split(/(`[^`]+`)/).map((part) => (part.startsWith("`") ? html`<code>${part.slice(1, -1)}</code>` : part));
 }
 
+// Takes the place of the page tools while selecting; the selection spans pages.
+function SelectionBar() {
+  const items = actions.selectedItems();
+  const menu = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setState({ menu: { x: rect.left, y: rect.top, item: items[0], many: true } });
+  };
+  return html`<div class="page-tools" role="toolbar" aria-label=${t("select.start")}>
+    <span class="page-info" role="status">${items.length ? t("select.count", { count: items.length }) : t("select.hint")}</span>
+    ${items.length ? html`<button class="chip-btn" aria-haspopup="menu" onClick=${menu}>${t("select.move")}</button>` : null}
+    <button class="chip-btn" onClick=${actions.stopSelecting}>${t("action.cancel")}</button>
+  </div>`;
+}
+
 function PageControls({ pageCount, page, draft }) {
   const state = getState();
   const items = draft?.pages[page] || [];
@@ -325,13 +349,18 @@ function PageControls({ pageCount, page, draft }) {
         <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
       </button>
     </div>
-    ${draft
+    ${draft && state.selecting
+      ? html`<${SelectionBar} />`
+      : draft
       ? html`<div class="page-tools">
           <span class=${`page-info${used > L.PAGE_CELLS ? " is-over" : ""}`}>
             ${t("phone.page_info", { page: page + 1, pages: draft.pages.length, used, cells: L.PAGE_CELLS })}
           </span>
           <button class="chip-btn" onClick=${actions.addPage} title=${t("phone.add_page_title")}>
             <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>${t("phone.add_page")}
+          </button>
+          <button class="chip-btn" onClick=${actions.startSelecting} title=${t("select.start_title")}>
+            <svg viewBox="0 0 16 16"><path d="m3 8.5 3 3 7-7" /></svg>${t("select.start")}
           </button>
           ${empty && draft.pages.length > 1
             ? html`<button class="chip-btn" onClick=${actions.removePage} title=${t("phone.remove_page_title")}>
