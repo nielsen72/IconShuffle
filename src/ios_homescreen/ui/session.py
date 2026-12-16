@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import api
+from ..categories import group_into_folders, suggest_folders
 from ..events import ERROR, WARNING, Event
 from ..icons import IconCache, WallpaperCache
 from ..model import describe, describe_changes, match_folders, to_document
@@ -549,6 +550,21 @@ class Session:
         /api/apply still owns the write to the phone.
         """
         return sort_view(layout)
+
+    def suggest_folders(
+        self, layout: Mapping[str, Any], names: Mapping[str, str], *, keep_first_page: bool
+    ) -> list[dict[str, Any]]:
+        """The posted view-layout's loose apps, each with a suggested category."""
+        if self.read is None:
+            raise NoRead("read the phone first")
+        apps = self.read.get("apps", {}) or {}
+        return suggest_folders(layout, apps, names=names, keep_first_page=keep_first_page)
+
+    def group_folders(
+        self, layout: Mapping[str, Any], groups: Iterable[Mapping[str, Any]]
+    ) -> dict[str, Any]:
+        """The posted view-layout with the groups made into folders. Draft math only."""
+        return group_into_folders(layout, groups)
 
     def start_apply(
         self, layout: Mapping[str, Any], remove: Iterable[str] = (), *, force: bool = False

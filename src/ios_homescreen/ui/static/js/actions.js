@@ -2,6 +2,7 @@
 
 import { ApiError, followJob, get, post } from "./api.js";
 import { configureDrag } from "./drag.js";
+import { categoryNames } from "./folders.js";
 import { MAX_PAGES, PAGE_CELLS, pageCells } from "./layout.js";
 import { t } from "./i18n.js";
 import { apiErrorText, refusalText } from "./messages.js";
@@ -396,6 +397,40 @@ export async function sortAZ() {
   try {
     const { layout } = await post("/api/sort", { layout: ops.toLayout(state.draft) });
     commit(ops.fromView(layout), { label: t("toast.sorted") });
+  } catch (error) {
+    toast(apiErrorText(error), { tone: "error" });
+  }
+}
+
+let folderSeq = 0;
+
+// Ask the server which folders the loose apps could go in, and show them for review.
+export async function openFolders({ keepFirst = false } = {}) {
+  const state = getState();
+  if (!state.draft || state.drag) return;
+  folderSeq += 1;
+  const seq = folderSeq;
+  setState({ dialog: { kind: "folders", apps: null, keepFirst }, menu: null });
+  try {
+    const { apps } = await post("/api/folders/suggest", {
+      layout: ops.toLayout(state.draft),
+      names: categoryNames(),
+      keep_first_page: keepFirst,
+    });
+    if (seq !== folderSeq) return;
+    setState((s) => (s.dialog?.kind === "folders" ? { dialog: { ...s.dialog, apps } } : null));
+  } catch (error) {
+    setState((s) => (s.dialog?.kind === "folders" ? { dialog: null } : null));
+    toast(apiErrorText(error), { tone: "error" });
+  }
+}
+
+export async function makeFolders(groups) {
+  const { draft } = getState();
+  setState({ dialog: null });
+  try {
+    const { layout } = await post("/api/folders", { layout: ops.toLayout(draft), groups });
+    commit(ops.fromView(layout), { label: t("toast.folders_made", { count: groups.length }) });
   } catch (error) {
     toast(apiErrorText(error), { tone: "error" });
   }

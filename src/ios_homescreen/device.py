@@ -19,7 +19,8 @@ READ_TIMEOUT = 30.0
 
 # What Installation Proxy is asked for. SBAppTags marks system services that never show
 # on the home screen or in the App Library ("hidden"), such as AirDropUI. IsDemotedApp
-# marks offloaded apps (only the icon is left on the phone).
+# marks offloaded apps (only the icon is left on the phone). LSApplicationCategoryType is
+# the category an app declares for itself; many leave it out.
 APP_ATTRIBUTES = [
     "CFBundleIdentifier",
     "CFBundleDisplayName",
@@ -27,6 +28,7 @@ APP_ATTRIBUTES = [
     "ApplicationType",
     "SBAppTags",
     "IsDemotedApp",
+    "LSApplicationCategoryType",
 ]
 # System helpers that SBAppTags does not mark hidden, yet SpringBoard drops them from a
 # write instead of showing an icon (iOS 27.2): Astronomy's watch proxy and Continuity.
@@ -235,6 +237,9 @@ class Device:
             apps[ident] = {"name": str(name), "type": str(kind)}
             if meta.get("IsDemotedApp"):
                 apps[ident]["offloaded"] = True
+            category = meta.get("LSApplicationCategoryType")
+            if isinstance(category, str) and category:
+                apps[ident]["category"] = category
             tags = meta.get("SBAppTags")
             if (isinstance(tags, list | tuple) and "hidden" in tags) or ident in HIDDEN_HELPERS:
                 apps[ident]["hidden"] = True

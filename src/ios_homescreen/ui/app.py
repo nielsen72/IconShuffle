@@ -165,6 +165,32 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         except Exception as exc:
             return _handle(exc)
 
+    async def suggest(request: Request) -> Response:
+        try:
+            data = await _body(request)
+            layout, _ = _layout(data)
+            names = data.get("names", {})
+            if not isinstance(names, dict):
+                raise ValueError("names must be an object")
+            keep = bool(data.get("keep_first_page", False))
+            apps = session.suggest_folders(layout, names, keep_first_page=keep)
+            return JSONResponse({"apps": apps})
+        except Exception as exc:
+            return _handle(exc)
+
+    async def folders(request: Request) -> Response:
+        try:
+            data = await _body(request)
+            layout, _ = _layout(data)
+            groups = data.get("groups")
+            if not isinstance(groups, list) or not all(
+                isinstance(g, dict) and isinstance(g.get("apps"), list) for g in groups
+            ):
+                raise ValueError("groups must be a list of {name, apps}")
+            return JSONResponse({"layout": session.group_folders(layout, groups)})
+        except Exception as exc:
+            return _handle(exc)
+
     async def apply(request: Request) -> Response:
         try:
             data = await _body(request)
@@ -265,6 +291,8 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         Route("/api/read", read, methods=["POST"]),
         Route("/api/plan", plan, methods=["POST"]),
         Route("/api/sort", sort, methods=["POST"]),
+        Route("/api/folders/suggest", suggest, methods=["POST"]),
+        Route("/api/folders", folders, methods=["POST"]),
         Route("/api/apply", apply, methods=["POST"]),
         Route("/api/job", job, methods=["GET"]),
         Route("/api/job/events", job_events, methods=["GET"]),

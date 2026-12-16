@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "preact/hooks";
 import * as actions from "./actions.js";
+import { FoldersDialog } from "./folders.js";
 import { html } from "./html.js";
 import { t } from "./i18n.js";
 import { describeChange, errorText, eventText, formatDate, issueText, relativeTime } from "./messages.js";
@@ -13,7 +14,7 @@ function close() {
   setState({ dialog: null });
 }
 
-function Modal({ title, children, tone = "", wide = false, onClose = close, dismissable = true }) {
+export function Modal({ title, children, tone = "", wide = false, onClose = close, dismissable = true }) {
   const box = useRef(null);
   useEffect(() => {
     const focusable = box.current?.querySelector("[data-autofocus]") || box.current?.querySelector("button");
@@ -278,6 +279,7 @@ export function Dialogs() {
   if (kind === "confirm-read") return html`<${ConfirmRead} />`;
   if (kind === "confirm-import") return html`<${ConfirmImport} />`;
   if (kind === "import-issues") return html`<${ImportIssues} />`;
+  if (kind === "folders") return html`<${FoldersDialog} />`;
   if (kind === "error") return html`<${ErrorDialog} />`;
   if (kind === "showcase") return html`<${ShowcaseNotice} />`;
   return null;

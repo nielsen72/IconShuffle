@@ -1926,6 +1926,129 @@ body.is-dragging .lib-row:hover {
   font-weight: 600;
 }
 
+.suggest-option,
+.suggest-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.suggest-option {
+  margin: 0 0 16px;
+  cursor: pointer;
+}
+
+.suggest-option input,
+.suggest-head input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  accent-color: #8b6cff;
+}
+
+.suggest-group {
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.suggest-group.is-off .suggest-chips,
+.suggest-group.is-off .suggest-title {
+  opacity: 0.45;
+}
+
+.suggest-title {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+.suggest-title:hover,
+.suggest-title:focus {
+  border-color: var(--rule);
+}
+
+.suggest-count {
+  margin-left: auto;
+  color: var(--pencil);
+}
+
+.suggest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* The select covers the chip, so a click anywhere on it opens the list of folders. */
+.suggest-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.suggest-chip:hover {
+  background: var(--hover);
+}
+
+.suggest-chip:focus-within {
+  outline: 2px solid var(--graphite);
+  outline-offset: 1px;
+}
+
+.suggest-chip select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.suggest-chip select option {
+  color: var(--graphite);
+  background: var(--sheet);
+}
+
+.chip-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.chip-icon > * {
+  width: 100%;
+  height: 100%;
+}
+
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggest-actions {
+  position: sticky;
+  bottom: -28px;
+  margin: 0 -28px -28px;
+  padding: 14px 28px;
+  border-top: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
 .stepper {
   list-style: none;
   margin: 0 0 16px;
@@ -2293,7 +2416,7 @@ body.is-dragging .lib-row:hover {
 
 /* Longer languages need the room: the language menu shrinks to its globe first, then
    Import, Export and Backups to their icons (their titles still say what they do). */
-@media (max-width: 1440px) {
+@media (max-width: 1520px) {
   /* Only the globe shows; the select covers it, so a click still opens the menu. */
   .lang-picker {
     width: 36px;
@@ -2314,9 +2437,19 @@ body.is-dragging .lib-row:hover {
   .workspace {
     grid-template-columns: 270px minmax(0, 1fr) 310px;
   }
+}
 
+@media (max-width: 1400px) {
   .btn-group .btn span,
   .backups-btn span {
+    display: none;
+  }
+}
+
+/* The app's window opens 1280 wide: the folder button keeps its text there. */
+@media (max-width: 1240px) {
+  .folders-btn span,
+  .brand-note {
     display: none;
   }
 }

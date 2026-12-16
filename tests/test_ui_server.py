@@ -401,6 +401,21 @@ def test_sort_orders_pages_by_name_and_keeps_dock_widgets_and_folders(make_api):
     assert folders == before
 
 
+def test_suggested_folders_make_a_layout_that_can_be_applied(make_api):
+    api = make_api()
+    layout = layout_of(api.read()["read"]["view"])
+    apps = api.post("/api/folders/suggest", {"layout": layout, "names": {}}).json()["apps"]
+    groups = [{"name": "Alle", "apps": [x["id"] for x in apps]}]
+
+    result = api.post("/api/folders", {"layout": layout, "groups": groups}).json()["layout"]
+    plan = api.post("/api/plan", {"layout": result}).json()
+
+    assert apps
+    assert plan["ok"]
+    assert {c["kind"] for c in plan["changes"]}.isdisjoint({"to_library", "removed"})
+    assert api.post("/api/folders", {"layout": layout, "groups": "x"}).status_code >= 400
+
+
 def test_removing_a_widget_needs_the_users_confirmation(make_api):
     api = make_api()
     layout = layout_of(api.read()["read"]["view"])

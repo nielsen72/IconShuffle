@@ -94,6 +94,10 @@ function TopBar() {
         <svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h9M4 15h6" /></svg>
         <span>${t("top.sort")}</span>
       </button>
+      <button class="btn btn-ghost folders-btn" disabled=${!state.draft || running} title=${t("top.folders_title")} onClick=${() => actions.openFolders()}>
+        <svg viewBox="0 0 20 20"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H8l1.5 2h6A1.5 1.5 0 0 1 17 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 13.5zM10 9v4M8 11h4" /></svg>
+        <span>${t("top.folders")}</span>
+      </button>
       <button class="btn btn-ghost backups-btn" title=${t("top.backups_title")} onClick=${actions.openBackups}>
         <svg viewBox="0 0 20 20"><ellipse cx="10" cy="5" rx="6" ry="2.5" /><path d="M4 5v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5" /></svg>
         <span>${t("top.backups")}</span>

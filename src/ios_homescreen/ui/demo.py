@@ -95,6 +95,21 @@ _APPS: dict[str, tuple[str, str, str, str, str]] = {
     "drift": ("Drift", "paperplane", "teal", "User", "#FFFFFF"),
 }
 
+# What some of the demo apps declare as their App Store category, like real apps can.
+_CATEGORIES = {
+    "productivity": ("postal", "agenda", "jotter", "ticklist"),
+    "healthcare-fitness": ("vitals", "stride", "lull"),
+    "travel": ("waypoint", "metro"),
+    "finance": ("purse",),
+    "food-and-drink": ("mealtime",),
+    "photography": ("lumina", "shutter"),
+    "puzzle-games": ("tetrad",),
+    "utilities": ("chrono", "lockbox", "scanline", "settings"),
+    "books": ("bookshelf",),
+    "entertainment": ("airwaves",),
+    "shopping": ("market", "courier"),
+}
+
 PREFIX = "com.example."
 
 FORECAST = "D3E0A1C2-5B7F-4E21-9A10-000000000001"
@@ -226,8 +241,13 @@ def home_screen() -> list[list[Any]]:
 
 
 def installed_apps() -> dict[str, dict[str, str]]:
-    """What Installation Proxy would report: name and User/System type."""
-    return {_id(key): {"name": name, "type": kind} for key, (name, _, _, kind, _) in _APPS.items()}
+    """What Installation Proxy would report: name, User/System type and, for some, the
+    category the app declares."""
+    apps = {_id(key): {"name": name, "type": kind} for key, (name, _, _, kind, _) in _APPS.items()}
+    for category, keys in _CATEGORIES.items():
+        for key in keys:
+            apps[_id(key)]["category"] = f"public.app-category.{category}"
+    return apps
 
 
 def icon(identifier: str) -> bytes | None:
