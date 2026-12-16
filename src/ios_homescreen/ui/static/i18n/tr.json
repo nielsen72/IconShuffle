@@ -42,6 +42,7 @@
   "library.leaving": "Uygula'ya basınca buraya gelir",
   "library.add_title": "{page}. sayfaya ekle",
   "library.add_label": "{name} uygulamasını {page}. sayfaya ekle",
+  "library.delete_label": "{name} uygulamasını sil",
 
   "status.usb": "USB ile bağlı.",
   "status.wifi": "Wi-Fi ile bağlı.",
@@ -197,6 +198,10 @@
   "remove.text": "IconShuffle widget'ları taşıyabilir ama yenisini oluşturamaz. Uyguladıktan sonra geri getirmenin tek yolu widget'ı iPhone'da yeniden eklemek (ana ekranda boş bir yere basılı tut, sonra Düzenle → Araç Takımı Ekle) ya da bir yedeği geri yüklemek.",
   "remove.keep": "Kalsın",
 
+  "delete.title": "{name} silinsin mi?",
+  "delete.text": "Uygulama ve verileri iPhone'dan silinir. Bu işlem geri alınamaz: IconShuffle yedekleri yalnızca düzeni içerir. Uygulamayı App Store'dan yeniden indirebilirsin, ama yalnızca telefonda duran veriler kaybolur.",
+  "delete.confirm": "Uygulamayı sil",
+
   "reread.title": "Düzenlemeler atılıp telefon yeniden okunsun mu?",
   "reread.text": "Değişikliklerin henüz uygulanmadı. Telefonu okumak onların yerine telefonda şu an ne varsa onu getirir.",
   "reread.keep": "Düzenlemeye devam et",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "one": "Uygulamalar 1 klasöre ayrıldı.", "other": "Uygulamalar {count} klasöre ayrıldı." },
   "toast.to_library": "{name} Uygulama Arşivi'ne gidiyor.",
   "toast.widget_removed": "{name} adlı widget kaldırılacak.",
+  "toast.deleted": "{name} iPhone'dan silindi.",
   "toast.folder_stuck": "{folder} klasöründeki {name} buradan kaldırılamaz. Önce onu klasörden çıkar ya da klasörü dağıt.",
   "toast.folder_to_library": "{name} klasörü: içindeki uygulamalar Uygulama Arşivi'ne gidiyor.",
   "toast.no_room_unpack": "{name} klasörünü burada dağıtacak yer yok.",
@@ -425,6 +431,7 @@
   "event.read_saved": "{file} olarak kaydedildi.",
   "event.showcase": "{file} gösteriliyor; hiçbir şey yazılmaz.",
   "event.building": "Kurulu kullanıcı ve sistem uygulamalarından yazılacak veri hazırlanıyor...",
+  "event.uninstalling": "{name} siliniyor...",
   "event.writing": "Yeni düzen gönderiliyor ({count} uygulama ana ekranın dışında kalıyor)...",
   "event.write_unconfirmed": "Cihaz yazmayı onaylamadı. Bu tek başına hata değil; kontrol ediliyor.",
   "event.widgets_reflowed": "iOS sayfayı sıkışık tutmak için widget'ları sayfa içinde kaydırdı: {names}.",

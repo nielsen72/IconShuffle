@@ -235,7 +235,9 @@ async function settle(job) {
   const finished = await follow(job);
   const done = finished?.state === "done";
   // After "applied" the phone matches the draft: start fresh from the new read.
-  const reset = job.kind === "apply" ? finished?.result?.status === "applied" : done;
+  const untouched = done && !isDirty() && !getState().check.pending;
+  // Deleting an app leaves the layout alone, so edits in the draft are kept.
+  const reset = job.kind === "uninstall" ? untouched : job.kind === "apply" ? finished?.result?.status === "applied" : done;
   try {
     await reload(reset);
   } catch (error) {
@@ -322,6 +324,25 @@ export async function restoreBackup(name) {
   }
   setState({ dialog: { kind: "job", jobKind: "restore", backup: name } });
   await settle(job);
+}
+
+export function askDelete(app) {
+  setState({ dialog: { kind: "confirm-delete", app }, menu: null });
+}
+
+// Deletes the app and its data from the phone, at once and for good.
+export async function deleteApp(app) {
+  setState({ dialog: null });
+  let job;
+  try {
+    ({ job } = await post("/api/apps/delete", { id: app.id }));
+  } catch (error) {
+    toast(apiErrorText(error), { tone: "error" });
+    return;
+  }
+  const finished = await settle(job);
+  if (finished?.state === "done") toast(t("toast.deleted", { name: app.name }), { tone: "success" });
+  else if (finished?.error) setState({ dialog: { kind: "error", error: finished.error, closeOnly: true } });
 }
 
 export async function openBackups() {

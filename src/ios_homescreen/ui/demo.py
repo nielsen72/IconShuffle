@@ -298,6 +298,10 @@ class DemoDevice:
         await self._pause(0.5)
         return deepcopy(self._installed)
 
+    async def uninstall(self, ident: str) -> None:
+        await self._pause(2)
+        self._installed.pop(ident, None)
+
     async def write_state(self, payload: Any) -> None:
         validate_write_payload(payload)
         await self._pause(1.5)

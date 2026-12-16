@@ -240,6 +240,42 @@ def test_installed_apps_keep_user_and_system_only_and_flag_hidden_services():
     assert {"SBAppTags", "IsDemotedApp"} <= set(installer.options["ReturnAttributes"])
 
 
+class FakeUninstaller(FakeInstaller):
+    """Answers an Uninstall command with ``answers``, one per read."""
+
+    def __init__(self, answers):
+        super().__init__({})
+        self.answers = list(answers)
+        self.service = self
+        self.sent = []
+
+    async def send_plist(self, data):
+        self.sent.append(data)
+
+    async def recv_plist(self):
+        return self.answers.pop(0)
+
+
+def test_uninstall_sends_one_command_and_waits_for_complete():
+    installer = FakeUninstaller(
+        [{"Status": "RemovingApplication", "PercentComplete": 50}, {"Status": "Complete"}]
+    )
+    run(Device(FakeLockdown(), installer_factory=lambda _: installer).uninstall("com.example.a"))
+
+    assert installer.sent == [
+        {"Command": "Uninstall", "ApplicationIdentifier": "com.example.a", "ClientOptions": {}}
+    ]
+    assert installer.answers == []
+
+
+@pytest.mark.parametrize("answer", [None, {"Error": "Denied", "ErrorDescription": "managed"}])
+def test_uninstall_reports_a_refusal_or_a_closed_connection(answer):
+    device = Device(FakeLockdown(), installer_factory=lambda _: FakeUninstaller([answer]))
+
+    with pytest.raises(DeviceError):
+        run(device.uninstall("com.example.a"))
+
+
 def test_a_missing_app_list_is_an_error():
     device = Device(FakeLockdown(), installer_factory=lambda _: FakeInstaller(None))
 

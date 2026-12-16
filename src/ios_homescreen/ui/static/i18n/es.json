@@ -42,6 +42,7 @@
   "library.leaving": "Se mueve aquí al aplicar",
   "library.add_title": "Añadir a la página {page}",
   "library.add_label": "Añadir {name} a la página {page}",
+  "library.delete_label": "Eliminar {name}",
 
   "status.usb": "Conectado por USB.",
   "status.wifi": "Conectado por Wi-Fi.",
@@ -197,6 +198,10 @@
   "remove.text": "IconShuffle puede mover widgets, pero no crearlos. Después de aplicar, la única forma de recuperarlo es volver a añadirlo en el iPhone (mantén pulsada la pantalla de inicio y elige Editar → Añadir widget) o restaurar una copia.",
   "remove.keep": "Conservarlo",
 
+  "delete.title": "¿Eliminar {name}?",
+  "delete.text": "La app y sus datos se eliminan del iPhone. No se puede deshacer: las copias de seguridad de IconShuffle solo guardan la disposición. Puedes volver a descargar la app del App Store, pero los datos que solo estaban en el iPhone se pierden.",
+  "delete.confirm": "Eliminar app",
+
   "reread.title": "¿Descartar tus cambios y volver a leer el teléfono?",
   "reread.text": "Tus cambios no se han aplicado. Al leer el teléfono se sustituyen por lo que hay en él ahora.",
   "reread.keep": "Seguir editando",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "one": "Apps agrupadas en 1 carpeta.", "other": "Apps agrupadas en {count} carpetas." },
   "toast.to_library": "{name} va a la Biblioteca de apps.",
   "toast.widget_removed": "Se quitará el widget {name}.",
+  "toast.deleted": "{name} se ha eliminado del iPhone.",
   "toast.folder_stuck": "{folder} contiene {name}, que no se puede quitar desde aquí. Sácalo antes de la carpeta o deshaz la carpeta.",
   "toast.folder_to_library": "Carpeta {name}: sus apps van a la Biblioteca de apps.",
   "toast.no_room_unpack": "Aquí no hay sitio para deshacer {name}.",
@@ -425,6 +431,7 @@
   "event.read_saved": "Guardado como {file}.",
   "event.showcase": "Mostrando {file}; no se escribe nada.",
   "event.building": "Preparando los datos a partir de las apps instaladas del usuario y del sistema...",
+  "event.uninstalling": "Eliminando {name}...",
   "event.writing": { "one": "Enviando la nueva distribución (1 app fuera de la pantalla de inicio)...", "many": "Enviando la nueva distribución ({count} apps fuera de la pantalla de inicio)...", "other": "Enviando la nueva distribución ({count} apps fuera de la pantalla de inicio)..." },
   "event.write_unconfirmed": "El dispositivo no confirmó la escritura. Eso solo no es un error; comprobando.",
   "event.widgets_reflowed": "iOS movió widgets dentro de su página para mantenerla compacta: {names}.",

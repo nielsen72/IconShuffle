@@ -16,7 +16,8 @@ from starlette.testclient import TestClient
 
 import samples
 from fakes import FakeSpringBoard
-from ios_homescreen.state import load_plist, same_layout
+from ios_homescreen.device import DeviceError
+from ios_homescreen.state import load_plist, same_layout, visible_apps
 from ios_homescreen.transport import TransportError
 from ios_homescreen.ui.app import create_app
 from ios_homescreen.ui.session import MemoryIcons, Session, Settings
@@ -414,6 +415,57 @@ def test_suggested_folders_make_a_layout_that_can_be_applied(make_api):
     assert plan["ok"]
     assert {c["kind"] for c in plan["changes"]}.isdisjoint({"to_library", "removed"})
     assert api.post("/api/folders", {"layout": layout, "groups": "x"}).status_code >= 400
+
+
+def _library_app(api, kind="User"):
+    data = api.read()["read"]
+    shown = visible_apps(api.session.read["state"])
+    return next(a["id"] for a in data["apps"] if a["type"] == kind and a["id"] not in shown)
+
+
+def test_deleting_an_app_takes_it_off_the_phone_and_leaves_the_layout(make_api):
+    device = phone()
+    device._installed["com.example.gone"] = {"name": "Gone", "type": "User"}
+    api = make_api(device)
+    ident = _library_app(api)
+    before = api.get("/api/state").json()["read"]["view"]
+
+    assert api.post("/api/apps/delete", {"id": ident}).status_code == 202
+    assert api.wait()["state"] == "done"
+
+    after = api.get("/api/state").json()["read"]
+    assert device.uninstalled == [ident]
+    assert ident not in {a["id"] for a in after["apps"]}
+    assert after["view"]["pages"] == before["pages"]
+    assert device.writes == []
+
+
+def test_only_library_apps_the_user_installed_can_be_deleted(make_api):
+    device = phone()
+    device._installed["com.apple.builtin"] = {"name": "Built in", "type": "System"}
+    api = make_api(device)
+    assert api.post("/api/apps/delete", {"id": "x"}).status_code >= 400
+    api.read()
+    shown = next(iter(visible_apps(api.session.read["state"])))
+
+    for ident in (shown, "com.apple.builtin", "not.installed", ""):
+        assert api.post("/api/apps/delete", {"id": ident}).status_code >= 400
+    assert device.uninstalled == []
+
+
+def test_a_refused_delete_is_an_error_and_the_app_stays_listed(make_api):
+    device = phone()
+    device._installed["com.example.kept"] = {"name": "Kept", "type": "User"}
+    device.uninstall_error = DeviceError("the iPhone refused", code="uninstall_refused")
+    api = make_api(device)
+    ident = _library_app(api)
+
+    api.post("/api/apps/delete", {"id": ident})
+    job = api.wait()
+
+    assert job["state"] == "failed"
+    assert "refused" in job["error"]["detail"]
+    assert ident in {a["id"] for a in api.get("/api/state").json()["read"]["apps"]}
 
 
 def test_removing_a_widget_needs_the_users_confirmation(make_api):

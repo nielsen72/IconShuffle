@@ -200,6 +200,13 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
             return _handle(exc)
         return JSONResponse({"job": job.to_dict()}, status_code=202)
 
+    async def delete(request: Request) -> Response:
+        try:
+            job = session.start_uninstall(str((await _body(request)).get("id", "")))
+        except Exception as exc:
+            return _handle(exc)
+        return JSONResponse({"job": job.to_dict()}, status_code=202)
+
     def _since(request: Request) -> int:
         try:
             return max(0, int(request.query_params.get("since", "0")))
@@ -294,6 +301,7 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         Route("/api/folders/suggest", suggest, methods=["POST"]),
         Route("/api/folders", folders, methods=["POST"]),
         Route("/api/apply", apply, methods=["POST"]),
+        Route("/api/apps/delete", delete, methods=["POST"]),
         Route("/api/job", job, methods=["GET"]),
         Route("/api/job/events", job_events, methods=["GET"]),
         Route("/api/backups", backups, methods=["GET"]),

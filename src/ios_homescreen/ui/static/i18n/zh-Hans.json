@@ -42,6 +42,7 @@
   "library.leaving": "点“应用”后移到这里",
   "library.add_title": "添加到第 {page} 页",
   "library.add_label": "将 {name} 添加到第 {page} 页",
+  "library.delete_label": "删除 {name}",
 
   "status.usb": "已通过 USB 连接。",
   "status.wifi": "已通过 Wi-Fi 连接。",
@@ -197,6 +198,10 @@
   "remove.text": "IconShuffle 可以移动小组件，但不能新建。应用后，要找回它只能在 iPhone 上重新添加（按住主屏幕，然后选“编辑”→“添加小组件”），或恢复备份。",
   "remove.keep": "保留",
 
+  "delete.title": "要删除 {name} 吗？",
+  "delete.text": "App 及其数据将从 iPhone 上删除。此操作无法撤销：IconShuffle 的备份只包含布局。你可以从 App Store 重新下载该 App，但只保存在 iPhone 上的数据会丢失。",
+  "delete.confirm": "删除 App",
+
   "reread.title": "要放弃编辑并重新读取手机吗？",
   "reread.text": "你的改动尚未应用。重新读取会用手机上的当前布局替换它们。",
   "reread.keep": "继续编辑",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "other": "已将 App 放入 {count} 个文件夹。" },
   "toast.to_library": "“{name}”将移到 App资源库。",
   "toast.widget_removed": "“{name}”小组件将被移除。",
+  "toast.deleted": "已从 iPhone 上删除 {name}。",
   "toast.folder_stuck": "“{folder}”中有无法在这里移除的“{name}”。请先把它移出文件夹，或解散文件夹。",
   "toast.folder_to_library": "“{name}”文件夹：其中的 App 将移到 App资源库。",
   "toast.no_room_unpack": "这里没有足够空间解散“{name}”。",
@@ -425,6 +431,7 @@
   "event.read_saved": "已保存为 {file}。",
   "event.showcase": "正在展示 {file}；不会写入任何内容。",
   "event.building": "正在根据已安装的用户 App 和系统 App 生成写入数据…",
+  "event.uninstalling": "正在删除 {name}...",
   "event.writing": { "other": "正在发送新布局（{count} 个 App 不放在主屏幕上）…" },
   "event.write_unconfirmed": "设备没有确认写入。这本身不算错误，正在检查。",
   "event.widgets_reflowed": "iOS 在页面内移动了小组件，以保持页面紧凑：{names}。",

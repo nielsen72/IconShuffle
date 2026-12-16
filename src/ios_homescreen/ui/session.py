@@ -39,6 +39,7 @@ from ..state import (
     item_kind,
     iter_items,
     same_layout,
+    visible_apps,
 )
 from ..storage import find_backup, list_backups, save_pull
 from ..transport import Backend, Transport, TransportError
@@ -583,6 +584,54 @@ class Session:
         if self.settings.showcase is not None:
             raise ShowcaseOnly("showcase mode never writes to the phone")
 
+    def start_uninstall(self, ident: str) -> Job:
+        """Delete one app from the phone. Only apps a person installed, and only when they
+        are in the App Library: an app on the home screen is moved there first."""
+        self._refuse_in_showcase()
+        if self.read is None:
+            raise NoRead("read the phone first")
+        meta = (self.read.get("apps", {}) or {}).get(ident)
+        if not isinstance(meta, Mapping) or meta.get("type") != "User" or is_hidden_app(meta):
+            raise ValueError("that app cannot be deleted from here")
+        if ident in visible_apps(self.read["state"]):
+            raise ValueError("move the app to the App Library first")
+        name = str(meta.get("name", ident))
+
+        async def work(job: Job) -> dict[str, Any]:
+            return await self._uninstall_job(job, ident, name)
+
+        return self._start("uninstall", work)
+
+    async def _uninstall_job(self, job: Job, ident: str, name: str) -> dict[str, Any]:
+        await self._release_icons()
+        device = await self._connect(job.emit)
+        handed_over = False
+        try:
+            udid = ((self.read or {}).get("device") or {}).get("udid")
+            if udid != device.info.get("udid"):
+                raise api.DeviceError("a different iPhone is connected", code="device_changed")
+            job.emit(Event("uninstalling", f"Deleting {name}...", data={"name": name}))
+            failure: Exception | None = None
+            try:
+                await device.uninstall(ident)
+            except Exception as exc:
+                failure = exc  # the app may be gone all the same; the app list tells
+            job.emit(Event("rereading", "Reading the home screen again..."))
+            try:
+                snapshot = await api.read_device(device)
+            except Exception:
+                if failure is not None:
+                    raise failure from None
+                raise
+            self._keep_read(snapshot)
+            if ident in snapshot["apps"]:
+                raise failure or api.DeviceError(f"{name} is still installed")
+            handed_over = self._fetch_extras(device)
+        finally:
+            if not handed_over:
+                await device.close()
+        return {"deleted": ident}
+
     def start_restore(self, name: str) -> Job:
         self._refuse_in_showcase()
         path = self.backup_path(name)
@@ -628,7 +677,12 @@ class Session:
     async def shutdown(self) -> None:
         """Let a running write finish; a half-done write is worse than a slow exit."""
         job = self.job
-        if job is not None and job.running and job.kind in {"apply", "restore"} and job.task:
+        if (
+            job is not None
+            and job.running
+            and job.kind in {"apply", "restore", "uninstall"}
+            and job.task
+        ):
             log.warning("waiting for the running %s to finish", job.kind)
             with contextlib.suppress(BaseException):
                 await asyncio.shield(job.task)

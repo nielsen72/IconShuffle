@@ -42,6 +42,7 @@
   "library.leaving": "適用するとここに移動します",
   "library.add_title": "{page}ページ目に追加",
   "library.add_label": "{name}を{page}ページ目に追加",
+  "library.delete_label": "{name}を削除",
 
   "status.usb": "USBで接続中です。",
   "status.wifi": "Wi-Fiで接続中です。",
@@ -197,6 +198,10 @@
   "remove.text": "IconShuffleはウィジェットを移動できますが、新しく作ることはできません。適用後に戻すには、iPhoneで追加し直す（ホーム画面を長押しして「編集」→「ウィジェットを追加」）か、バックアップを復元するしかありません。",
   "remove.keep": "残す",
 
+  "delete.title": "{name}を削除しますか？",
+  "delete.text": "AppとそのデータがiPhoneから削除されます。この操作は取り消せません。IconShuffleのバックアップに含まれるのはレイアウトだけです。AppはApp Storeから再ダウンロードできますが、iPhoneにしかなかったデータは失われます。",
+  "delete.confirm": "Appを削除",
+
   "reread.title": "編集内容を破棄して、iPhoneから読み込み直しますか?",
   "reread.text": "変更はまだ適用されていません。読み込み直すと、現在のiPhoneの状態に置き換わります。",
   "reread.keep": "編集を続ける",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "other": "Appを{count}個のフォルダにまとめました。" },
   "toast.to_library": "「{name}」をAppライブラリに移動します。",
   "toast.widget_removed": "「{name}」ウィジェットを削除します。",
+  "toast.deleted": "{name}をiPhoneから削除しました。",
   "toast.folder_stuck": "「{folder}」には、ここから削除できない「{name}」が入っています。先にフォルダから出すか、フォルダを解除してください。",
   "toast.folder_to_library": "「{name}」フォルダ：中のAppをAppライブラリに移動します。",
   "toast.no_room_unpack": "ここには「{name}」を解除するための空きがありません。",
@@ -425,6 +431,7 @@
   "event.read_saved": "{file}として保存しました。",
   "event.showcase": "{file}を表示中です。何も書き込まれません。",
   "event.building": "インストール済みのユーザAppとシステムAppから書き込みデータを作成しています…",
+  "event.uninstalling": "{name}を削除中...",
   "event.writing": { "other": "新しい配置を送信しています（ホーム画面に置かないApp：{count}個）…" },
   "event.write_unconfirmed": "デバイスから書き込みの確認がありませんでした。それだけではエラーではありません。確認しています。",
   "event.widgets_reflowed": "iOSがページを詰めるため、ページ内でウィジェットを移動しました：{names}",

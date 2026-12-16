@@ -42,6 +42,7 @@
   "library.leaving": "Flyttes hertil, når du anvender",
   "library.add_title": "Føj til side {page}",
   "library.add_label": "Føj {name} til side {page}",
+  "library.delete_label": "Slet {name}",
 
   "status.usb": "Forbundet via USB.",
   "status.wifi": "Forbundet via Wi-Fi.",
@@ -197,6 +198,10 @@
   "remove.text": "IconShuffle kan flytte widgets, men ikke oprette dem. Når du har anvendt ændringerne, kan du kun få den tilbage ved at tilføje den igen på iPhonen (hold fingeren på hjemmeskærmen, og vælg Rediger → Tilføj widget) eller ved at gendanne en sikkerhedskopi.",
   "remove.keep": "Behold den",
 
+  "delete.title": "Vil du slette {name}?",
+  "delete.text": "Appen og dens data slettes fra iPhonen. Det kan ikke fortrydes: IconShuffles sikkerhedskopier indeholder kun layoutet. Du kan hente appen igen i App Store, men data, der kun lå på telefonen, er væk.",
+  "delete.confirm": "Slet app",
+
   "reread.title": "Vil du kassere dine ændringer og læse telefonen igen?",
   "reread.text": "Dine ændringer er ikke anvendt. Når telefonen læses, erstattes de af det, der er på den nu.",
   "reread.keep": "Fortsæt med at redigere",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "one": "Apps er samlet i 1 mappe.", "other": "Apps er samlet i {count} mapper." },
   "toast.to_library": "{name} flyttes til app-biblioteket.",
   "toast.widget_removed": "Widgetten {name} bliver fjernet.",
+  "toast.deleted": "{name} er slettet fra iPhonen.",
   "toast.folder_stuck": "{folder} indeholder {name}, som ikke kan fjernes herfra. Tag elementet ud af mappen først, eller opløs mappen.",
   "toast.folder_to_library": "Mappen {name}: Dens apps flyttes til app-biblioteket.",
   "toast.no_room_unpack": "Der er ikke plads til at opløse {name} her.",
@@ -425,6 +431,7 @@
   "event.read_saved": "Gemt som {file}.",
   "event.showcase": "Viser {file}; intet skrives.",
   "event.building": "Bygger layoutdata ud fra de installerede bruger- og systemapps...",
+  "event.uninstalling": "Sletter {name}...",
   "event.writing": { "one": "Sender det nye layout (1 app holdes væk fra hjemmeskærmen)...", "other": "Sender det nye layout ({count} apps holdes væk fra hjemmeskærmen)..." },
   "event.write_unconfirmed": "Enheden bekræftede ikke skrivningen. Det er ikke i sig selv en fejl; kontrollerer.",
   "event.widgets_reflowed": "iOS flyttede widgets på deres side for at undgå huller: {names}.",

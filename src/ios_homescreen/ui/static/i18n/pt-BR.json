@@ -42,6 +42,7 @@
   "library.leaving": "Vem para cá ao aplicar",
   "library.add_title": "Adicionar à página {page}",
   "library.add_label": "Adicionar {name} à página {page}",
+  "library.delete_label": "Apagar {name}",
 
   "status.usb": "Conectado por USB.",
   "status.wifi": "Conectado por Wi-Fi.",
@@ -197,6 +198,10 @@
   "remove.text": "O IconShuffle move widgets, mas não consegue criá-los. Depois de aplicar, o único jeito de tê-lo de volta é adicioná-lo de novo no iPhone (toque e segure a tela inicial, depois Editar → Adicionar Widget) ou restaurar um backup.",
   "remove.keep": "Manter",
 
+  "delete.title": "Apagar {name}?",
+  "delete.text": "O app e os dados dele são apagados do iPhone. Não é possível desfazer: os backups do IconShuffle guardam apenas o layout. Você pode baixar o app de novo na App Store, mas os dados que estavam só no iPhone são perdidos.",
+  "delete.confirm": "Apagar app",
+
   "reread.title": "Descartar suas edições e ler o celular de novo?",
   "reread.text": "Suas mudanças não foram aplicadas. Ler o celular troca elas pelo que está nele agora.",
   "reread.keep": "Continuar editando",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "one": "Apps agrupados em 1 pasta.", "other": "Apps agrupados em {count} pastas." },
   "toast.to_library": "{name} vai para a Biblioteca de Apps.",
   "toast.widget_removed": "O widget {name} será removido.",
+  "toast.deleted": "{name} foi apagado do iPhone.",
   "toast.folder_stuck": "{folder} contém {name}, que não pode ser removido daqui. Tire da pasta primeiro, ou desfaça a pasta.",
   "toast.folder_to_library": "Pasta {name}: os apps dela vão para a Biblioteca de Apps.",
   "toast.no_room_unpack": "Não há espaço para desfazer {name} aqui.",
@@ -425,6 +431,7 @@
   "event.read_saved": "Salvo como {file}.",
   "event.showcase": "Mostrando {file}; nada é gravado.",
   "event.building": "Montando os dados a partir dos apps instalados do usuário e do sistema...",
+  "event.uninstalling": "Apagando {name}...",
   "event.writing": { "one": "Enviando o novo layout ({count} app fora da tela inicial)...", "many": "Enviando o novo layout ({count} apps fora da tela inicial)...", "other": "Enviando o novo layout ({count} apps fora da tela inicial)..." },
   "event.write_unconfirmed": "O aparelho não confirmou a gravação. Isso sozinho não é um erro; conferindo.",
   "event.widgets_reflowed": "O iOS moveu widgets dentro da página para mantê-la compacta: {names}.",

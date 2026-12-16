@@ -36,6 +36,7 @@ HIDDEN_HELPERS = frozenset({"com.apple.NanoUniverse.AegirProxyApp", "com.apple.s
 SEND_TIMEOUT = 10.0
 REPLY_TIMEOUT = 3.0
 ICON_TIMEOUT = 10.0
+UNINSTALL_TIMEOUT = 60.0
 # Short on purpose: on iOS 27 over Wi-Fi the phone drops this request, and the wallpaper
 # is only decoration.
 WALLPAPER_TIMEOUT = 5.0
@@ -244,6 +245,38 @@ class Device:
             if (isinstance(tags, list | tuple) and "hidden" in tags) or ident in HIDDEN_HELPERS:
                 apps[ident]["hidden"] = True
         return apps
+
+    async def uninstall(self, ident: str) -> None:
+        """Delete an app and its data from the phone. This cannot be undone.
+
+        The command goes out on the raw service connection: pymobiledevice3's own
+        ``uninstall`` draws a progress bar, and a windowed app has no stderr to draw on.
+        Callers prove the result by reading the app list again.
+        """
+        service = self._installer_factory(self.lockdown)
+
+        async def run() -> None:
+            await service.connect()
+            try:
+                await service.service.send_plist(
+                    {"Command": "Uninstall", "ApplicationIdentifier": ident, "ClientOptions": {}}
+                )
+                while True:
+                    answer = await service.service.recv_plist()
+                    if not answer:
+                        raise DeviceError("the iPhone closed the connection", code="no_answer")
+                    if answer.get("Error"):
+                        detail = answer.get("ErrorDescription") or ""
+                        raise DeviceError(
+                            f"the iPhone refused: {answer['Error']} {detail}".strip(),
+                            code="uninstall_refused",
+                        )
+                    if answer.get("Status") == "Complete":
+                        return
+            finally:
+                await service.close()
+
+        await self._timed(run(), UNINSTALL_TIMEOUT, "Deleting the app")
 
     async def write_state(self, payload: Any) -> Any | None:
         """Send ``setIconState`` with the safe dictionary payload.

@@ -42,6 +42,7 @@
   "library.leaving": "Arrive ici quand vous appliquez",
   "library.add_title": "Ajouter à la page {page}",
   "library.add_label": "Ajouter {name} à la page {page}",
+  "library.delete_label": "Supprimer {name}",
 
   "status.usb": "Connecté en USB.",
   "status.wifi": "Connecté en Wi-Fi.",
@@ -197,6 +198,10 @@
   "remove.text": "IconShuffle peut déplacer des widgets, mais pas en créer. Une fois les modifications appliquées, le seul moyen de le récupérer est de l'ajouter de nouveau sur l'iPhone (maintenez le doigt sur l'écran d'accueil, puis « Modifier » → « Ajouter un widget ») ou de restaurer une sauvegarde.",
   "remove.keep": "Le garder",
 
+  "delete.title": "Supprimer {name} ?",
+  "delete.text": "L’app et ses données sont supprimées de l’iPhone. Cette action est irréversible : les sauvegardes d’IconShuffle ne contiennent que la disposition. Vous pouvez retélécharger l’app depuis l’App Store, mais les données qui n’étaient que sur l’iPhone sont perdues.",
+  "delete.confirm": "Supprimer l’app",
+
   "reread.title": "Abandonner vos modifications et relire le téléphone ?",
   "reread.text": "Vos modifications n'ont pas été appliquées. Relire le téléphone les remplace par ce qui s'y trouve maintenant.",
   "reread.keep": "Continuer",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "one": "Apps rangées dans 1 dossier.", "other": "Apps rangées dans {count} dossiers." },
   "toast.to_library": "{name} va dans la Bibliothèque d'apps.",
   "toast.widget_removed": "Le widget {name} sera supprimé.",
+  "toast.deleted": "{name} a été supprimée de l’iPhone.",
   "toast.folder_stuck": "{folder} contient {name}, qui ne peut pas être supprimé d'ici. Sortez-le d'abord du dossier, ou défaites le dossier.",
   "toast.folder_to_library": "Dossier {name} : ses apps vont dans la Bibliothèque d'apps.",
   "toast.no_room_unpack": "Pas assez de place ici pour défaire {name}.",
@@ -425,6 +431,7 @@
   "event.read_saved": "Enregistré sous {file}.",
   "event.showcase": "Affichage de {file} ; rien n'est écrit.",
   "event.building": "Construction des données à partir des apps utilisateur et système installées…",
+  "event.uninstalling": "Suppression de {name}...",
   "event.writing": { "one": "Envoi de la nouvelle disposition (1 app reste hors de l'écran d'accueil)…", "many": "Envoi de la nouvelle disposition ({count} apps restent hors de l'écran d'accueil)…", "other": "Envoi de la nouvelle disposition ({count} apps restent hors de l'écran d'accueil)…" },
   "event.write_unconfirmed": "L'appareil n'a pas confirmé l'écriture. Ce n'est pas une erreur en soi ; vérification en cours.",
   "event.widgets_reflowed": "iOS a déplacé des widgets dans leur page pour la garder compacte : {names}.",

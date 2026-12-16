@@ -44,6 +44,9 @@ class ReadOnlyDevice:
     async def write_state(self, payload: Any) -> None:
         raise DeviceError("showcase mode never writes to the phone", code=SHOWCASE_CODE)
 
+    async def uninstall(self, ident: str) -> None:
+        raise DeviceError("showcase mode never changes the phone", code=SHOWCASE_CODE)
+
     async def set_wifi_connections(self, enabled: bool) -> None:
         raise DeviceError("showcase mode never changes the phone", code=SHOWCASE_CODE)
 

@@ -50,6 +50,8 @@ class FakeSpringBoard:
         self.ignore_writes = ignore_writes
         self.writes: list[Any] = []
         self.reads = 0
+        self.uninstalled: list[str] = []
+        self.uninstall_error: Exception | None = None
         self.closed = False
         self.wifi_enabled = wifi_enabled
         self.wallpaper_png = wallpaper
@@ -103,6 +105,12 @@ class FakeSpringBoard:
                 used += cells
             result.append(page)
         return result
+
+    async def uninstall(self, ident: str) -> None:
+        self.uninstalled.append(ident)
+        if self.uninstall_error is not None:
+            raise self.uninstall_error
+        self._installed.pop(ident, None)
 
     async def write_state(self, payload: Any) -> None:
         self.writes.append(deepcopy(payload))

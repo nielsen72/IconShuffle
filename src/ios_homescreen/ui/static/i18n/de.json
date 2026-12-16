@@ -42,6 +42,7 @@
   "library.leaving": "Kommt beim Anwenden hierher",
   "library.add_title": "Zu Seite {page} hinzufügen",
   "library.add_label": "{name} zu Seite {page} hinzufügen",
+  "library.delete_label": "{name} löschen",
 
   "status.usb": "Über USB verbunden.",
   "status.wifi": "Über Wi-Fi verbunden.",
@@ -197,6 +198,10 @@
   "remove.text": "IconShuffle kann Widgets verschieben, aber nicht anlegen. Nach dem Anwenden bekommst du es nur zurück, wenn du es auf dem iPhone neu hinzufügst (Home-Bildschirm gedrückt halten, dann „Bearbeiten“ → „Widget hinzufügen“) oder ein Backup wiederherstellst.",
   "remove.keep": "Behalten",
 
+  "delete.title": "{name} löschen?",
+  "delete.text": "Die App und ihre Daten werden vom iPhone gelöscht. Das lässt sich nicht rückgängig machen: Die Backups von IconShuffle enthalten nur das Layout. Du kannst die App erneut aus dem App Store laden, aber Daten, die nur auf dem iPhone lagen, sind weg.",
+  "delete.confirm": "App löschen",
+
   "reread.title": "Änderungen verwerfen und das iPhone neu einlesen?",
   "reread.text": "Deine Änderungen wurden noch nicht angewendet. Beim Einlesen werden sie durch den aktuellen Stand des iPhones ersetzt.",
   "reread.keep": "Weiter bearbeiten",
@@ -285,6 +290,7 @@
   "toast.folders_made": { "one": "Apps in 1 Ordner einsortiert.", "other": "Apps in {count} Ordner einsortiert." },
   "toast.to_library": "{name} kommt in die App-Mediathek.",
   "toast.widget_removed": "Das Widget {name} wird entfernt.",
+  "toast.deleted": "{name} wurde vom iPhone gelöscht.",
   "toast.folder_stuck": "{folder} enthält {name}, das hier nicht entfernt werden kann. Nimm es zuerst aus dem Ordner oder löse den Ordner auf.",
   "toast.folder_to_library": "Ordner {name}: Seine Apps kommen in die App-Mediathek.",
   "toast.no_room_unpack": "Hier ist kein Platz, um {name} aufzulösen.",
@@ -425,6 +431,7 @@
   "event.read_saved": "Gespeichert als {file}.",
   "event.showcase": "{file} wird gezeigt; es wird nichts geschrieben.",
   "event.building": "Daten werden aus den installierten Benutzer- und System-Apps erstellt ...",
+  "event.uninstalling": "{name} wird gelöscht...",
   "event.writing": { "one": "Neues Layout wird gesendet (1 App bleibt außerhalb des Home-Bildschirms) ...", "other": "Neues Layout wird gesendet ({count} Apps bleiben außerhalb des Home-Bildschirms) ..." },
   "event.write_unconfirmed": "Das Gerät hat das Schreiben nicht bestätigt. Das allein ist kein Fehler; es wird geprüft.",
   "event.widgets_reflowed": "iOS hat Widgets innerhalb ihrer Seite verschoben, damit sie lückenlos bleibt: {names}.",

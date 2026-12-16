@@ -25,7 +25,11 @@ function libraryApps(state) {
 function LibraryRow({ app }) {
   const icon = useRef(null);
   const item = { type: "app", id: app.id, name: app.name, cells: 1, offloaded: Boolean(app.offloaded) };
-  const page = getState().page + 1;
+  const state = getState();
+  const page = state.page + 1;
+  // Built-in apps cannot be deleted from here, and an app still on the phone's home
+  // screen goes to the App Library first (Apply).
+  const deletable = app.type === "User" && !app.leaving && !state.server?.showcase;
   return html`<li
     class="lib-row"
     onPointerDown=${(event) => {
@@ -38,6 +42,11 @@ function LibraryRow({ app }) {
       <span class="lib-name">${app.name}</span>
       ${app.leaving ? html`<span class="lib-note">${t("library.leaving")}</span>` : null}
     </div>
+    ${deletable
+      ? html`<button class="lib-add lib-delete" disabled=${state.job?.state === "running"} title=${t("delete.confirm")} aria-label=${t("library.delete_label", { name: app.name })} onClick=${() => actions.askDelete(app)}>
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 12h10l1-12M9 7V4h6v3" /></svg>
+        </button>`
+      : null}
     <button class="lib-add" title=${t("library.add_title", { page })} aria-label=${t("library.add_label", { name: app.name, page })} onClick=${() => actions.addFromLibrary(app)}>
       <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
     </button>
@@ -198,7 +207,7 @@ export function ChangesPanel() {
   const ready = state.draft && check.ok && check.dirty && !check.pending && !running;
   let label = t("action.apply");
   if (!state.draft) label = t("action.apply");
-  else if (running) label = state.job.kind === "read" ? t("changes.reading") : t("job.applying");
+  else if (running) label = state.job.kind === "read" ? t("changes.reading") : state.job.kind === "uninstall" ? t("job.working") : t("job.applying");
   else if (!check.ok) label = t("changes.fix", { count: check.issues.length });
   else if (!check.dirty) label = t("changes.none_to_apply");
   return html`<aside class=${`panel changes${state.drawer === "changes" ? " is-open" : ""}`} aria-label=${t("top.changes")}>

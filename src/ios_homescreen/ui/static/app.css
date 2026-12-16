@@ -624,6 +624,15 @@ svg {
   background: var(--press);
 }
 
+.lib-delete:hover {
+  color: var(--brick);
+}
+
+.lib-add:disabled {
+  cursor: default;
+  color: var(--pencil);
+}
+
 .grip {
   opacity: 0;
 }

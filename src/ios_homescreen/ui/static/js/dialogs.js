@@ -215,6 +215,18 @@ function ConfirmRemove() {
   <//>`;
 }
 
+function ConfirmDelete() {
+  const { app } = getState().dialog;
+  return html`<${Modal} title=${t("delete.confirm")} tone="danger">
+    <h3 class="modal-title">${t("delete.title", { name: app.name })}</h3>
+    <p class="modal-text">${t("delete.text")}</p>
+    <div class="modal-actions">
+      <button class="btn" data-autofocus onClick=${close}>${t("action.cancel")}</button>
+      <button class="btn btn-danger" onClick=${() => actions.deleteApp(app)}>${t("delete.confirm")}</button>
+    </div>
+  <//>`;
+}
+
 function ConfirmRead() {
   return html`<${Modal} title=${t("top.read")}>
     <h3 class="modal-title">${t("reread.title")}</h3>
@@ -257,14 +269,17 @@ function ShowcaseNotice() {
 }
 
 function ErrorDialog() {
-  const error = errorText(getState().dialog.error);
+  const { dialog } = getState();
+  const error = errorText(dialog.error);
   return html`<${Modal} title=${error.title}>
     <h3 class="modal-title">${error.title}</h3>
     ${error.steps?.length ? html`<ol class="screen-steps">${error.steps.map((s) => html`<li>${renderCode(s)}</li>`)}</ol>` : null}
     ${error.detail ? html`<details class="screen-detail"><summary>${t("error.details")}</summary><code>${error.detail}</code></details>` : null}
     <div class="modal-actions">
       <button class="btn" onClick=${close}>${t("action.close")}</button>
-      <button class="btn btn-primary" onClick=${() => actions.readFromPhone({ confirmed: true })}>${t("action.try_again")}</button>
+      ${dialog.closeOnly
+        ? null
+        : html`<button class="btn btn-primary" onClick=${() => actions.readFromPhone({ confirmed: true })}>${t("action.try_again")}</button>`}
     </div>
   <//>`;
 }
@@ -276,6 +291,7 @@ export function Dialogs() {
   if (kind === "job") return html`<${JobDialog} />`;
   if (kind === "backups") return html`<${BackupsDialog} />`;
   if (kind === "confirm-remove") return html`<${ConfirmRemove} />`;
+  if (kind === "confirm-delete") return html`<${ConfirmDelete} />`;
   if (kind === "confirm-read") return html`<${ConfirmRead} />`;
   if (kind === "confirm-import") return html`<${ConfirmImport} />`;
   if (kind === "import-issues") return html`<${ImportIssues} />`;
