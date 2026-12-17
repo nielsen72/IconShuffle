@@ -17,6 +17,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -314,3 +315,15 @@ def test_wifi_lookup_runs_on_this_os_network_stack(tmp_path, pymobiledevice3_hom
     with pytest.raises(TransportError) as caught:
         asyncio.run(connect(Transport(wifi=True, discovery_timeout=2), backend=backend))
     assert caught.value.code == "not_advertising"
+
+
+@pytest.mark.parametrize("python", ["cp311", "cp312", "cp313"])
+def test_lzfse_is_locked_to_a_version_with_windows_wheels(python):
+    """Without a wheel, `uv run` on Windows builds it and fails unless there is a C compiler.
+    CI does not notice: GitHub's Windows runners have one."""
+    lock = Path(__file__).resolve().parents[1] / "uv.lock"
+    packages = tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
+    [lzfse] = [package for package in packages if package["name"] == "lzfse"]
+    wheels = [wheel["url"] for wheel in lzfse["wheels"]]
+
+    assert any(url.endswith(f"-{python}-{python}-win_amd64.whl") for url in wheels)
