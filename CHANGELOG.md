@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Apple's Field Test app (`com.apple.fieldtest`) no longer shows in the App Library list. iOS does not tag it hidden, but it has no icon on the phone; it opens only from a dial code.
+- Two Apple system apps no longer show in the App Library list: Field Test (`com.apple.fieldtest`), which opens only from a dial code, and Web (`com.apple.webapp`), the host for web apps added from Safari. iOS does not tag either one hidden, but neither has an icon on the phone.
 - Windows: running from a checkout with `uv run` works on Python 3.13 without a C compiler. The lock file held lzfse 0.4.2, which has no Windows build for 3.13; it now holds 0.4.2.post1, the same C code with the missing builds.
 - The command is `iconshuffle`. `ios-homescreen` still runs the same program. The Python import and the folder that holds backups keep their names.
 - MCP server: `iconshuffle mcp` lets Claude Desktop, Claude Code, Codex, Cursor, VS Code and other MCP clients read the home screen, plan changes and, after the person's explicit yes, write them. The tools are `find_phone`, `read_home_screen`, `list_apps`, `plan_layout`, `sort_pages`, `apply_layout`, `list_backups`, `plan_restore` and `restore_backup`; a write needs the id of a plan the server made and `confirm: true`, and goes through the same backup, read-back and automatic rollback as `push`. Works on Windows, macOS and Linux, from the command-line install (new `mcp` extra) or from the desktop app with no Python: `iconshuffle mcp` on macOS and Linux, `iconshuffle-mcp.exe` on Windows. `--demo` serves the pretend iPhone. Setup for each client is in [docs/mcp.md](docs/mcp.md).

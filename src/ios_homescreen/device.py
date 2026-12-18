@@ -32,10 +32,17 @@ APP_ATTRIBUTES = [
 ]
 # System helpers that SBAppTags does not mark hidden, yet SpringBoard drops them from a
 # write instead of showing an icon (iOS 27.2): Astronomy's watch proxy and Continuity.
-# Field Test (Driftsforsøg in Danish) is not tagged hidden either, but it never has an
-# icon; it opens only from the Phone app's dial code.
+# Not tagged hidden either, and never shown as an icon: Field Test (Driftsforsøg in
+# Danish), which opens only from the Phone app's dial code, and "Web", the host that runs
+# web apps added to the home screen from Safari.
 HIDDEN_HELPERS = frozenset(
-    {"com.apple.NanoUniverse.AegirProxyApp", "com.apple.sidecar", "com.apple.fieldtest"}
+    {
+        "com.apple.NanoUniverse.AegirProxyApp",
+        "com.apple.sidecar",
+        "com.apple.fieldtest",
+        "com.apple.webapp",
+        "com.apple.webapp1",
+    }
 )
 SEND_TIMEOUT = 10.0
 REPLY_TIMEOUT = 3.0
