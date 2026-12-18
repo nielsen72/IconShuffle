@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Editor: the App Library list can show every installed app. A filter over the list picks **All**, **On Home Screen** or **Only in library** (the default, as before). An app that is already placed shows where, such as "Page 2 · Social" or "Dock"; clicking that shows it on the phone.
 - Editor: selecting several apps is easier to see and to leave. While select mode is on, a blue bar above the phone shows how many are selected, with **Move…** and **Cancel (Esc)**, and the phone gets a blue ring. Esc still ends select mode.
 - Windows: running from a checkout with `uv run` works on Python 3.13 without a C compiler. The lock file held lzfse 0.4.2, which has no Windows build for 3.13; it now holds 0.4.2.post1, the same C code with the missing builds.
 - The command is `iconshuffle`. `ios-homescreen` still runs the same program. The Python import and the folder that holds backups keep their names.

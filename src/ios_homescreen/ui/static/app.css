@@ -598,6 +598,72 @@ svg {
   text-overflow: ellipsis;
 }
 
+/* The filter over the list: only in the library, on the home screen, or all. */
+.lib-filter {
+  display: flex;
+  gap: 4px;
+  margin: 0 24px 8px;
+}
+
+.lib-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--graphite);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lib-chip:hover {
+  background: var(--hover);
+}
+
+.lib-chip.is-on {
+  border-color: transparent;
+  background: var(--signal);
+  color: #fff;
+}
+
+/* An app that is already on the home screen: no drag, a badge that shows where. */
+.lib-row.is-placed {
+  cursor: default;
+}
+
+.lib-row.is-placed .lib-icon {
+  opacity: 0.75;
+}
+
+.lib-where {
+  flex: none;
+  max-width: 55%;
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 13px;
+  background: var(--hover);
+  color: var(--graphite);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.lib-where:hover {
+  background: var(--press);
+}
+
 .lib-add {
   width: 30px;
   height: 30px;
