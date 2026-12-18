@@ -33,6 +33,8 @@
 
   "library.title": "Uygulama Arşivi",
   "library.hint": { "one": "Kurulu 1 uygulama ana ekranda değil. Telefona sürükleyebilirsin.", "other": "Kurulu {count} uygulama ana ekranda değil. Birini telefona sürükle." },
+  "library.hint_home": { "one": "1 uygulama ana ekranda. Nerede olduğunu görmek için etikete tıkla.", "other": "{count} uygulama ana ekranda. Nerede olduğunu görmek için bir etikete tıkla." },
+  "library.hint_all": { "one": "Toplam 1 kurulu uygulama.", "other": "Toplam {count} kurulu uygulama." },
   "library.hint_empty": "Kurulu olup ana ekranda olmayan uygulamalar burada görünür.",
   "library.search": "Uygulama ara",
   "library.search_label": "Uygulama Arşivi'nde ara",

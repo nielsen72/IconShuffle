@@ -13,6 +13,9 @@ import { Icon, ItemIcon } from "./visuals.js";
 
 const HOME_TYPES = new Set(["User", "System", ""]);
 
+// The line over the list counts what the list shows, after the filter and the search.
+const HINTS = { library: "library.hint", home: "library.hint_home", all: "library.hint_all" };
+
 const FILTERS = [
   ["all", "library.filter_all"],
   ["home", "library.filter_home"],
@@ -118,7 +121,6 @@ function LibraryRow({ app }) {
 export function LibraryPanel() {
   const state = useStore();
   const everything = libraryApps(state);
-  const apps = everything.filter((app) => !app.where);
   const filter = state.libraryFilter || "library";
   const listed = filter === "all" ? everything : everything.filter((app) => Boolean(app.where) === (filter === "home"));
   const query = state.search.trim().toLocaleLowerCase();
@@ -138,9 +140,7 @@ export function LibraryPanel() {
       <h2>${t("library.title")}</h2>
     </header>
     <p class="panel-hint">
-      ${state.draft
-        ? t("library.hint", { count: apps.length })
-        : t("library.hint_empty")}
+      ${state.draft ? t(HINTS[filter], { count: shown.length }) : t("library.hint_empty")}
     </p>
     <label class="search">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.2 13.2 3.8 3.8" /></svg>

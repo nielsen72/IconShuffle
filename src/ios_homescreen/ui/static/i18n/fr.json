@@ -33,6 +33,8 @@
 
   "library.title": "Bibliothèque d'apps",
   "library.hint": { "one": "1 app installée n'est pas sur l'écran d'accueil. Faites-la glisser sur l'iPhone.", "many": "{count} apps installées ne sont pas sur l'écran d'accueil. Faites-en glisser une sur l'iPhone.", "other": "{count} apps installées ne sont pas sur l'écran d'accueil. Faites-en glisser une sur l'iPhone." },
+  "library.hint_home": { "one": "1 app est sur l'écran d'accueil. Cliquez sur l'étiquette pour voir où.", "many": "{count} apps sont sur l'écran d'accueil. Cliquez sur une étiquette pour voir où.", "other": "{count} apps sont sur l'écran d'accueil. Cliquez sur une étiquette pour voir où." },
+  "library.hint_all": { "one": "1 app installée au total.", "many": "{count} apps installées au total.", "other": "{count} apps installées au total." },
   "library.hint_empty": "Les apps installées qui ne sont pas sur l'écran d'accueil apparaissent ici.",
   "library.search": "Rechercher des apps",
   "library.search_label": "Rechercher dans la Bibliothèque d'apps",

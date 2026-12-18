@@ -33,6 +33,8 @@
 
   "library.title": "Appライブラリ",
   "library.hint": { "other": "ホーム画面にないAppが{count}個インストールされています。iPhoneにドラッグして配置できます。" },
+  "library.hint_home": { "other": "ホーム画面に{count}個のAppがあります。ラベルをクリックすると場所を表示します。" },
+  "library.hint_all": { "other": "インストール済みのAppは全部で{count}個です。" },
   "library.hint_empty": "インストール済みでホーム画面にないAppがここに表示されます。",
   "library.search": "Appを検索",
   "library.search_label": "Appライブラリを検索",

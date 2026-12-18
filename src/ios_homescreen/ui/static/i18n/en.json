@@ -33,6 +33,8 @@
 
   "library.title": "App Library",
   "library.hint": { "one": "1 installed app is not on the home screen. Drag it onto the phone.", "other": "{count} installed apps are not on the home screen. Drag one onto the phone." },
+  "library.hint_home": { "one": "1 app is on the home screen. Click its label to see where.", "other": "{count} apps are on the home screen. Click a label to see where." },
+  "library.hint_all": { "one": "1 installed app in all.", "other": "{count} installed apps in all." },
   "library.hint_empty": "Installed apps that are not on the home screen show up here.",
   "library.search": "Search apps",
   "library.search_label": "Search the App Library",
