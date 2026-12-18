@@ -286,6 +286,7 @@
   "select.count": { "one": "1 selected", "other": "{count} selected" },
   "select.move": "Move...",
   "select.no_widgets": "Widgets are moved one at a time.",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "Changes discarded.",
   "toast.read_done": "Read the home screen from the phone.",

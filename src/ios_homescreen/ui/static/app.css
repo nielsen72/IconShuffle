@@ -1798,7 +1798,7 @@ svg {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: #6b4ce0;
+  background: #2563eb;
   color: #fff;
   font-size: var(--t-small);
   font-weight: 600;
@@ -1814,7 +1814,7 @@ svg {
   padding: 2px 5px;
   border: 3px solid #fff;
   border-radius: 18px;
-  background: rgba(107, 76, 224, 0.5);
+  background: rgba(37, 99, 235, 0.45);
   color: #fff;
   font-size: 18px;
   font-weight: 600;
@@ -1824,7 +1824,80 @@ svg {
 
 .lib-row.is-selected,
 .lib-row.is-selected:hover {
-  background: rgba(139, 108, 255, 0.22);
+  background: rgba(37, 99, 235, 0.16);
+}
+
+/* Select mode: a blue bar above the phone and a blue ring around it. */
+.select-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+}
+
+.select-bar-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.select-bar-count {
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.select-bar-move,
+.select-bar-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select-bar-move {
+  border: none;
+  background: #fff;
+  color: #1d4ed8;
+}
+
+.select-bar-move:hover {
+  background: #e8efff;
+}
+
+.select-bar-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: transparent;
+  color: #fff;
+}
+
+.select-bar-cancel:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.select-bar-cancel kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  font: 500 11px / 1.4 var(--font);
+}
+
+.select-bar button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .lib-row.is-selected .lib-name::after {
@@ -2643,6 +2716,14 @@ body {
 .phone {
   box-shadow:
     inset 0 0 0 1.5px #4a5059,
+    0 40px 80px rgba(59, 42, 138, 0.25);
+}
+
+.phone.is-selecting {
+  box-shadow:
+    inset 0 0 0 1.5px #4a5059,
+    0 0 0 6px #2563eb,
+    0 0 0 16px rgba(37, 99, 235, 0.2),
     0 40px 80px rgba(59, 42, 138, 0.25);
 }
 

@@ -286,6 +286,7 @@
   "select.count": { "other": "已选择 {count} 项" },
   "select.move": "移动...",
   "select.no_widgets": "小组件只能逐个移动。",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "已放弃改动。",
   "toast.read_done": "已从手机读取主屏幕。",
