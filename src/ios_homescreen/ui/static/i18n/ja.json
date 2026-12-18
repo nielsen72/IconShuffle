@@ -286,6 +286,7 @@
   "select.count": { "other": "{count}項目を選択中" },
   "select.move": "移動...",
   "select.no_widgets": "ウィジェットは1つずつ移動します。",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "変更を破棄しました。",
   "toast.read_done": "iPhoneからホーム画面を読み込みました。",

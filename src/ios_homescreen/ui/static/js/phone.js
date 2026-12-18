@@ -290,17 +290,22 @@ export function renderCode(text) {
   return text.split(/(`[^`]+`)/).map((part) => (part.startsWith("`") ? html`<code>${part.slice(1, -1)}</code>` : part));
 }
 
-// Takes the place of the page tools while selecting; the selection spans pages.
+// Shown above the phone while selecting, so the mode is hard to miss; the selection spans pages.
 function SelectionBar() {
   const items = actions.selectedItems();
   const menu = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    setState({ menu: { x: rect.left, y: rect.top, item: items[0], many: true } });
+    setState({ menu: { x: rect.left, y: rect.bottom + 4, item: items[0], many: true } });
   };
-  return html`<div class="page-tools" role="toolbar" aria-label=${t("select.start")}>
-    <span class="page-info" role="status">${items.length ? t("select.count", { count: items.length }) : t("select.hint")}</span>
-    ${items.length ? html`<button class="chip-btn" aria-haspopup="menu" onClick=${menu}>${t("select.move")}</button>` : null}
-    <button class="chip-btn" onClick=${actions.stopSelecting}>${t("action.cancel")}</button>
+  return html`<div class="select-bar" role="toolbar" aria-label=${t("select.start")}>
+    <svg class="select-bar-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" /><path d="m4.5 8.2 2.3 2.3 4.7-4.9" /></svg>
+    <span class="select-bar-count" role="status">${items.length ? t("select.count", { count: items.length }) : t("select.hint")}</span>
+    ${items.length
+      ? html`<button class="select-bar-move" aria-haspopup="menu" onClick=${menu}>${t("select.move")}</button>`
+      : null}
+    <button class="select-bar-cancel" aria-keyshortcuts="Escape" onClick=${actions.stopSelecting}>
+      ${t("action.cancel")}<kbd>${t("select.esc_key")}</kbd>
+    </button>
   </div>`;
 }
 
@@ -349,9 +354,7 @@ function PageControls({ pageCount, page, draft }) {
         <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
       </button>
     </div>
-    ${draft && state.selecting
-      ? html`<${SelectionBar} />`
-      : draft
+    ${draft && !state.selecting
       ? html`<div class="page-tools">
           <span class=${`page-info${used > L.PAGE_CELLS ? " is-over" : ""}`}>
             ${t("phone.page_info", { page: page + 1, pages: draft.pages.length, used, cells: L.PAGE_CELLS })}
@@ -376,18 +379,20 @@ export function Phone() {
   const state = useStore();
   const stage = useRef(null);
   const [scale, setScale] = useState(0.8);
+  // The selection bar sits above the phone, so the phone shrinks to make room for it.
+  const selecting = Boolean(state.draft && state.selecting);
   useLayoutEffect(() => {
     const element = stage.current;
     const fit = () => {
       const width = element.clientWidth - 24;
-      const height = element.clientHeight - 96;
+      const height = element.clientHeight - (selecting ? 132 : 96);
       setScale(Math.max(0.42, Math.min(width / (FRAME_W + 16), height / FRAME_H, 1.08)));
     };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [selecting]);
 
   const view = state.draft ? displayed(state) : null;
   const draft = view?.draft;
@@ -401,8 +406,9 @@ export function Phone() {
   const dockIssue = (state.check.issues || []).some((i) => i.location?.section === "dock");
 
   return html`<div class="stage" ref=${stage}>
+    ${selecting ? html`<${SelectionBar} />` : null}
     <div class="phone-box" style=${{ width: `${FRAME_W * scale}px`, height: `${FRAME_H * scale}px` }}>
-      <div class="phone" style=${{ transform: `scale(${scale})` }}>
+      <div class=${`phone${selecting ? " is-selecting" : ""}`} style=${{ transform: `scale(${scale})` }}>
         <span class="side-btn side-action"></span><span class="side-btn side-up"></span>
         <span class="side-btn side-down"></span><span class="side-btn side-power"></span>
         <div class=${`screen${state.openFolder ? " has-folder" : ""}`} data-zone="screen">
