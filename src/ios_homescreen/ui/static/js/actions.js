@@ -32,6 +32,8 @@ initState({
   menu: null,
   toasts: [],
   search: "",
+  // The App Library list: "library" (not on the home screen), "home" or "all".
+  libraryFilter: "library",
   icons: { available: new Set(), pending: false },
   wallpaper: null,
   flash: null,

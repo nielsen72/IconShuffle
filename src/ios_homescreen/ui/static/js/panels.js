@@ -7,19 +7,73 @@ import { html } from "./html.js";
 import { ICON } from "./layout.js";
 import { joinList, t } from "./i18n.js";
 import { describeChange, errorText, eventText, issueText, refusalShort, relativeTime } from "./messages.js";
-import { allItems, fromView, libraryItem, shownApps } from "./ops.js";
+import { allItems, fromView, libraryItem, locate, shownApps } from "./ops.js";
 import { getState, setState, useStore } from "./store.js";
 import { Icon, ItemIcon } from "./visuals.js";
 
 const HOME_TYPES = new Set(["User", "System", ""]);
 
+const FILTERS = [
+  ["all", "library.filter_all"],
+  ["home", "library.filter_home"],
+  ["library", "library.filter_library"],
+];
+
+// Installed apps for the list. Apps on the home screen carry `where`, where they are in
+// the draft; the filter picks which of the two kinds show.
 function libraryApps(state) {
   if (!state.draft) return [];
   const shown = shownApps(state.draft);
   const before = state.baseline ? shownApps(fromView(state.baseline)) : new Set();
   return state.apps
-    .filter((app) => HOME_TYPES.has(app.type) && !shown.has(app.id))
-    .map((app) => ({ ...app, leaving: before.has(app.id) }));
+    .filter((app) => HOME_TYPES.has(app.type))
+    .map((app) =>
+      shown.has(app.id)
+        ? { ...app, where: whereText(state.draft, app.id) }
+        : { ...app, leaving: before.has(app.id) },
+    );
+}
+
+function whereText(draft, id) {
+  const found = locate(draft, id);
+  if (!found) return "";
+  const place = (c) => (c.s === "dock" ? t("library.where_dock") : t("phone.page", { page: c.p + 1 }));
+  if (found.c.s !== "folder") return place(found.c);
+  const folder = locate(draft, found.c.fid);
+  return t("library.where_folder", { where: folder ? place(folder.c) : "", folder: folder?.item.name || "" });
+}
+
+function PlacedRow({ app }) {
+  return html`<li class="lib-row is-placed">
+    <div class="lib-icon"><${Icon} id=${app.id} name=${app.name} /></div>
+    <div class="lib-text">
+      <span class="lib-name">${app.name}</span>
+    </div>
+    <button
+      class="lib-where"
+      title=${t("library.show_title")}
+      aria-label=${t("library.show_label", { name: app.name, where: app.where })}
+      onClick=${() => actions.reveal(app.id)}
+    >
+      ${app.where}
+    </button>
+  </li>`;
+}
+
+function FilterChips({ value }) {
+  return html`<div class="lib-filter" role="radiogroup" aria-label=${t("library.filter_label")}>
+    ${FILTERS.map(
+      ([key, label]) => html`<button
+        role="radio"
+        aria-checked=${String(value === key)}
+        class=${`lib-chip${value === key ? " is-on" : ""}`}
+        title=${t(label)}
+        onClick=${() => setState({ libraryFilter: key })}
+      >
+        ${t(label)}
+      </button>`,
+    )}
+  </div>`;
 }
 
 function LibraryRow({ app }) {
@@ -63,11 +117,14 @@ function LibraryRow({ app }) {
 
 export function LibraryPanel() {
   const state = useStore();
-  const apps = libraryApps(state);
+  const everything = libraryApps(state);
+  const apps = everything.filter((app) => !app.where);
+  const filter = state.libraryFilter || "library";
+  const listed = filter === "all" ? everything : everything.filter((app) => Boolean(app.where) === (filter === "home"));
   const query = state.search.trim().toLocaleLowerCase();
   const shown = query
-    ? apps.filter((app) => app.name.toLocaleLowerCase().includes(query) || app.id.toLowerCase().includes(query))
-    : apps;
+    ? listed.filter((app) => app.name.toLocaleLowerCase().includes(query) || app.id.toLowerCase().includes(query))
+    : listed;
   const drag = state.drag;
   const target = drag?.target;
   const dropping = drag && !drag.fromLibrary;
@@ -95,11 +152,20 @@ export function LibraryPanel() {
         aria-label=${t("library.search_label")}
       />
     </label>
+    ${state.draft ? html`<${FilterChips} value=${filter} />` : null}
     <ul class="lib-list">
-      ${shown.map((app) => html`<${LibraryRow} key=${app.id} app=${app} />`)}
+      ${shown.map((app) =>
+        app.where ? html`<${PlacedRow} key=${app.id} app=${app} />` : html`<${LibraryRow} key=${app.id} app=${app} />`,
+      )}
     </ul>
     ${state.draft && !shown.length
-      ? html`<div class="empty">${query ? t("library.no_match", { query: state.search }) : t("library.all_shown")}</div>`
+      ? html`<div class="empty">
+          ${query
+            ? t("library.no_match", { query: state.search })
+            : filter === "library"
+            ? t("library.all_shown")
+            : t("library.none_home")}
+        </div>`
       : null}
     <div class="drop-hint" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 12h10l1-12M9 7V4h6v3" /></svg>
