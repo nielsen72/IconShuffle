@@ -286,6 +286,7 @@
   "select.count": { "one": "1 öğe seçildi", "other": "{count} öğe seçildi" },
   "select.move": "Taşı...",
   "select.no_widgets": "Widget'lar tek tek taşınır.",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "Değişiklikler atıldı.",
   "toast.read_done": "Ana ekran telefondan okundu.",
