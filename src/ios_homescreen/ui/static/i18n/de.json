@@ -297,6 +297,7 @@
   "select.count": { "one": "1 ausgewählt", "other": "{count} ausgewählt" },
   "select.move": "Bewegen...",
   "select.no_widgets": "Widgets werden einzeln bewegt.",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "Änderungen verworfen.",
   "toast.read_done": "Home-Bildschirm vom iPhone gelesen.",

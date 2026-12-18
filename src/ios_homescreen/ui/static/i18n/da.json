@@ -297,6 +297,7 @@
   "select.count": { "one": "1 markeret", "other": "{count} markeret" },
   "select.move": "Flyt...",
   "select.no_widgets": "Widgets flyttes én ad gangen.",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "Ændringerne er kasseret.",
   "toast.read_done": "Hjemmeskærmen er læst fra telefonen.",

@@ -297,6 +297,7 @@
   "select.count": { "one": "1 selecionado", "other": "{count} selecionados" },
   "select.move": "Mover...",
   "select.no_widgets": "Os widgets são movidos um de cada vez.",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "Mudanças descartadas.",
   "toast.read_done": "Tela inicial lida do iPhone.",

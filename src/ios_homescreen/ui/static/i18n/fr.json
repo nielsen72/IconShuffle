@@ -297,6 +297,7 @@
   "select.count": { "one": "1 sélectionné", "other": "{count} sélectionnés" },
   "select.move": "Déplacer...",
   "select.no_widgets": "Les widgets se déplacent un par un.",
+  "select.esc_key": "Esc",
 
   "toast.discarded": "Modifications abandonnées.",
   "toast.read_done": "Écran d'accueil relu depuis l'iPhone.",
