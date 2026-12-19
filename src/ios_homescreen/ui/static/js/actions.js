@@ -186,6 +186,52 @@ function adopt(server, { reset }) {
   setState(patch);
   if (view) scheduleCheck();
   if (server.icons) adoptIcons(server.icons);
+  adoptStore(server.appstore, Boolean(view));
+}
+
+// ------------------------------------------------------------------ App Store types
+
+// Asked once, after the first read: may the editor look up app types in the App Store?
+// While lookups run, the state is fetched again now and then to show the progress and
+// the types found so far.
+const STORE_POLL_MS = 2000;
+let storeAsked = false;
+let storeTimer = null;
+
+function adoptStore(store, read) {
+  if (store && store.enabled === null && read && !storeAsked && !getState().dialog) {
+    storeAsked = true;
+    setState({ dialog: { kind: "appstore" } });
+  }
+  if (store?.running && !storeTimer) {
+    storeTimer = setTimeout(async () => {
+      storeTimer = null;
+      try {
+        await reload(false);
+      } catch {
+        // the next read or reload tries again
+      }
+    }, STORE_POLL_MS);
+  }
+}
+
+function storeCountry() {
+  try {
+    return new Intl.Locale(navigator.language).maximize().region || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setAppStore(enabled) {
+  setState({ dialog: null });
+  try {
+    const { appstore } = await post("/api/appstore", { enabled, country: storeCountry() });
+    setState((state) => ({ server: state.server && { ...state.server, appstore } }));
+    await reload(false);
+  } catch (error) {
+    toast(apiErrorText(error), { tone: "error" });
+  }
 }
 
 function adoptIcons(icons) {

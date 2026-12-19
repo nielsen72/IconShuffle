@@ -41,7 +41,7 @@
   "library.hint_home": { "one": "1 app ligger på hjemmeskærmen. Klik på mærket for at se, hvor den ligger.", "other": "{count} apps ligger på hjemmeskærmen. Klik på mærket for at se, hvor de ligger." },
   "library.hint_all": { "one": "1 installeret app i alt.", "other": "{count} installerede apps i alt." },
   "library.hint_empty": "Installerede apps, der ikke er på hjemmeskærmen, vises her.",
-  "library.search": "Søg efter apps",
+  "library.search": "Søg på navn eller type",
   "library.search_label": "Søg i app-biblioteket",
   "library.no_match": "Ingen apps matcher ”{query}”.",
   "library.all_shown": "Alle installerede apps er på hjemmeskærmen.",
@@ -467,5 +467,18 @@
   "event.rolling_back": "Det nye layout kunne ikke bekræftes. Ruller tilbage til sikkerhedskopien...",
   "event.rolled_back": "Tilbagerulningen er skrevet og kontrolleret. Enheden har igen sit tidligere layout.",
   "event.rollback_failed": "KRITISK: Tilbagerulningen kunne heller ikke bekræftes. Sikkerhedskopien er gemt som {file}.",
-  "event.rereading": "Læser hjemmeskærmen igen..."
+  "event.rereading": "Læser hjemmeskærmen igen...",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "Hent app-typer fra App Store?",
+  "appstore.ask_text": "IconShuffle kan slå dine apps op i App Store og bruge deres kategori som type, så du kan søge på f.eks. Spil eller Økonomi. Kun app-id'er sendes til Apple, aldrig navne, layout eller andet om dig eller telefonen. Hver app slås op én gang. Uden opslag gætter IconShuffle typen ud fra navnet. Du kan ændre det nederst i App-biblioteket.",
+  "appstore.yes": "Ja, hent typer",
+  "appstore.no": "Nej tak",
+  "appstore.toggle": "Hent app-typer fra App Store",
+  "appstore.toggle_title": "Sender kun app-id'er til Apples offentlige opslag",
+  "appstore.progress": "Henter app-typer… {done} af {total}",
+  "appstore.starting": "Henter app-typer…",
+  "appstore.failed": "App Store svarede ikke. Typerne gættes indtil næste læsning.",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "gættet"
 }

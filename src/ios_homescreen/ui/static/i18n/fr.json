@@ -41,7 +41,7 @@
   "library.hint_home": { "one": "1 app est sur l'écran d'accueil. Cliquez sur l'étiquette pour voir où.", "many": "{count} apps sont sur l'écran d'accueil. Cliquez sur une étiquette pour voir où.", "other": "{count} apps sont sur l'écran d'accueil. Cliquez sur une étiquette pour voir où." },
   "library.hint_all": { "one": "1 app installée au total.", "many": "{count} apps installées au total.", "other": "{count} apps installées au total." },
   "library.hint_empty": "Les apps installées qui ne sont pas sur l'écran d'accueil apparaissent ici.",
-  "library.search": "Rechercher des apps",
+  "library.search": "Rechercher par nom ou type",
   "library.search_label": "Rechercher dans la Bibliothèque d'apps",
   "library.no_match": "Aucune app ne correspond à « {query} ».",
   "library.all_shown": "Toutes les apps installées sont sur l'écran d'accueil.",
@@ -467,5 +467,18 @@
   "event.rolling_back": "La nouvelle disposition n'a pas pu être vérifiée. Retour à la sauvegarde…",
   "event.rolled_back": "Retour en arrière écrit et vérifié. L'appareil a retrouvé sa disposition précédente.",
   "event.rollback_failed": "CRITIQUE : le retour en arrière n'a pas pu être vérifié non plus. Sauvegarde conservée sous {file}.",
-  "event.rereading": "Nouvelle lecture de l'écran d'accueil…"
+  "event.rereading": "Nouvelle lecture de l'écran d'accueil…",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "Récupérer les types d'app depuis l'App Store ?",
+  "appstore.ask_text": "IconShuffle peut chercher vos apps dans l'App Store et utiliser leur catégorie comme type, pour rechercher par exemple Jeux ou Finance. Seuls les identifiants des apps sont envoyés à Apple, jamais les noms, la disposition ni rien d'autre sur vous ou le téléphone. Chaque app est cherchée une seule fois. Sans recherche, IconShuffle devine le type d'après le nom. Vous pouvez changer cela en bas de la Bibliothèque d'apps.",
+  "appstore.yes": "Oui, récupérer",
+  "appstore.no": "Non merci",
+  "appstore.toggle": "Récupérer les types d'app depuis l'App Store",
+  "appstore.toggle_title": "N'envoie que les identifiants d'app à la recherche publique d'Apple",
+  "appstore.progress": "Récupération des types… {done} sur {total}",
+  "appstore.starting": "Récupération des types…",
+  "appstore.failed": "L'App Store n'a pas répondu. Les types sont devinés jusqu'à la prochaine lecture.",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "deviné"
 }

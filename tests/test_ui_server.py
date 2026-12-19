@@ -34,7 +34,7 @@ def phone(**kwargs) -> FakeSpringBoard:
     return FakeSpringBoard(samples.home_screen(), samples.installed_apps(), **kwargs)
 
 
-def make_session(tmp_path, device, *, demo=False, icons=None) -> Session:
+def make_session(tmp_path, device, *, demo=False, icons=None, **extra) -> Session:
     async def opener(emit):
         if isinstance(device, Exception):
             raise device
@@ -46,7 +46,7 @@ def make_session(tmp_path, device, *, demo=False, icons=None) -> Session:
         timing=FAST,
         demo=demo,
     )
-    return Session(settings, opener=opener, icons=icons or MemoryIcons())
+    return Session(settings, opener=opener, icons=icons or MemoryIcons(), **extra)
 
 
 class Api:
@@ -239,7 +239,8 @@ def test_read_gives_the_view_the_apps_and_saves_the_read(make_api, tmp_path):
     assert view["dock"][0]["id"] == "com.apple.mobilephone"
     assert len(view["pages"]) == 2
     tips = {"id": "com.apple.tips", "name": "tips", "type": "System", "offloaded": False}
-    assert tips in state["read"]["apps"]
+    (listed,) = [app for app in state["read"]["apps"] if app["id"] == "com.apple.tips"]
+    assert {key: listed[key] for key in tips} == tips
     assert state["device"]["name"] == "Test iPhone"
     assert state["connection"]["kind"] == "demo" or state["connection"]["label"]
     assert state["error"] is None
@@ -1145,3 +1146,116 @@ def test_start_apple_devices_needs_the_token(make_api, monkeypatch):
     answer = api.client.post("/api/apple-devices/start", json={})
 
     assert answer.status_code == 403
+
+
+# ------------------------------------------------------------------ App Store types
+
+
+async def _no_wait(seconds):
+    return None
+
+
+def _store_answers(genres):
+    import urllib.parse
+
+    sent = []
+
+    def fetch(url):
+        ids = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["bundleId"][0].split(",")
+        sent.append(ids)
+        return {
+            "results": [{"bundleId": i, "primaryGenreId": genres[i]} for i in ids if i in genres]
+        }
+
+    return fetch, sent
+
+
+def _wait_store(api, timeout=10.0) -> dict:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        state = api.get("/api/state").json()
+        if not state["appstore"]["running"]:
+            return state
+        time.sleep(0.02)
+    raise AssertionError("the App Store lookups did not finish")
+
+
+def test_app_store_lookups_are_off_until_the_person_says_yes(make_api, tmp_path):
+    fetch, sent = _store_answers({"com.example.app01": 6014})
+    api = make_api(store_fetch=fetch, store_sleep=_no_wait)
+
+    state = api.read()
+
+    assert state["appstore"]["enabled"] is None
+    assert sent == []
+    apps = {app["id"]: app for app in state["read"]["apps"]}
+    assert apps["com.apple.calculator"]["kind"] == "utilities"
+    assert apps["com.apple.calculator"]["kind_source"] == "guess"
+    assert "kind" not in apps["com.example.app01"]
+
+
+def test_saying_yes_looks_up_installed_apps_and_shows_their_type(make_api, tmp_path):
+    fetch, sent = _store_answers({"com.example.app01": 6014, "com.example.app02": 6015})
+    api = make_api(store_fetch=fetch, store_sleep=_no_wait)
+    api.read()
+
+    answer = api.post("/api/appstore", {"enabled": True, "country": "DK"})
+    assert answer.status_code == 200
+    assert answer.json()["appstore"]["enabled"] is True
+    state = _wait_store(api)
+
+    asked = {ident for batch in sent for ident in batch}
+    assert asked
+    assert all(not ident.startswith("com.apple.") for ident in asked)
+    assert state["appstore"]["country"] == "dk"
+    assert state["appstore"]["done"] == state["appstore"]["total"] == len(asked)
+    apps = {app["id"]: app for app in state["read"]["apps"]}
+    assert apps["com.example.app01"] == {
+        **apps["com.example.app01"],
+        "kind": "games",
+        "kind_source": "appstore",
+    }
+    assert apps["com.example.app02"]["kind"] == "finance"
+    saved = json.loads((tmp_path / "data" / "appstore.json").read_text())
+    assert saved["enabled"] is True
+    assert saved["genres"]["dk"]["com.example.app01"] == 6014
+
+    # A new read asks nothing again: every answer is kept.
+    sent.clear()
+    api.read()
+    _wait_store(api)
+    assert sent == []
+
+
+def test_saying_no_is_remembered_and_nothing_is_sent(make_api, tmp_path):
+    fetch, sent = _store_answers({})
+    api = make_api(store_fetch=fetch, store_sleep=_no_wait)
+    api.read()
+
+    assert api.post("/api/appstore", {"enabled": False}).json()["appstore"]["enabled"] is False
+    api.read()
+
+    assert sent == []
+    saved = json.loads((tmp_path / "data" / "appstore.json").read_text())
+    assert saved["enabled"] is False
+
+
+def test_a_store_that_does_not_answer_is_reported_and_types_are_guessed(make_api):
+    def fetch(url):
+        raise OSError("network is down")
+
+    api = make_api(store_fetch=fetch, store_sleep=_no_wait)
+    api.read()
+    api.post("/api/appstore", {"enabled": True})
+    state = _wait_store(api)
+
+    assert "network is down" in state["appstore"]["error"]
+    apps = {app["id"]: app for app in state["read"]["apps"]}
+    assert apps["com.apple.calculator"]["kind_source"] == "guess"
+
+
+def test_demo_mode_never_looks_up_app_types(make_api):
+    api = make_api(demo=True)
+    api.read()
+    assert api.get("/api/state").json()["appstore"] is None
+    assert api.post("/api/appstore", {"enabled": True}).status_code >= 400

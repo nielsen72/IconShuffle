@@ -260,6 +260,18 @@ function ImportIssues() {
   <//>`;
 }
 
+// Asked once: the person decides whether app types may come from the App Store.
+function AskAppStore() {
+  return html`<${Modal} title=${t("appstore.label")}>
+    <h3 class="modal-title">${t("appstore.ask_title")}</h3>
+    <p class="modal-text">${t("appstore.ask_text")}</p>
+    <div class="modal-actions">
+      <button class="btn" onClick=${() => actions.setAppStore(false)}>${t("appstore.no")}</button>
+      <button class="btn btn-primary" data-autofocus onClick=${() => actions.setAppStore(true)}>${t("appstore.yes")}</button>
+    </div>
+  <//>`;
+}
+
 // Showcase mode looks like the normal editor, so Apply explains instead of writing.
 function ShowcaseNotice() {
   return html`<${Modal} title=${t("showcase.label")}>
@@ -303,6 +315,7 @@ export function Dialogs() {
   if (kind === "folders") return html`<${FoldersDialog} />`;
   if (kind === "error") return html`<${ErrorDialog} />`;
   if (kind === "showcase") return html`<${ShowcaseNotice} />`;
+  if (kind === "appstore") return html`<${AskAppStore} />`;
   return null;
 }
 

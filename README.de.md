@@ -125,7 +125,9 @@ Deshalb vertraut IconShuffle keinem Schreibvorgang, den es nicht überprüfen ka
 - **Fragt, bevor es schreibt.** Du siehst die komplette Liste der Änderungen und sagst Ja,
   egal ob du die App, das Terminal oder einen Agenten nutzt.
 - **Bleibt auf deinem Computer.** Der Editor lauscht nur auf 127.0.0.1; Layouts, Icons und
-  Backups verlassen nie deinen Rechner. Kein Konto, keine Telemetrie.
+  Backups verlassen nie deinen Rechner. Kein Konto, keine Telemetrie. Einzige Ausnahme, nur
+  wenn du zustimmst: Der Editor fragt Apples öffentliche App-Store-Suche nach dem Typ jeder
+  installierten App und sendet dabei nur ihre Bundle-ID.
 
 Die Details stehen unter [So funktioniert das Sicherheitsmodell](docs/reference.md#how-the-safety-model-works).
 

@@ -121,7 +121,9 @@ IconShuffle nunca se fía de una escritura que no puede comprobar:
 - **Pregunta antes de escribir.** Ves la lista completa de cambios y das tu sí, tanto si usas
   la app como la terminal o un agente.
 - **Se queda en tu ordenador.** El editor solo escucha en 127.0.0.1; las disposiciones, los
-  iconos y las copias de seguridad nunca salen de tu equipo. Sin cuenta y sin telemetría.
+  iconos y las copias de seguridad nunca salen de tu equipo. Sin cuenta y sin telemetría. La
+  única excepción es opcional: si aceptas, el editor consulta la búsqueda pública del App
+  Store para saber el tipo de cada app instalada, y solo envía su bundle id.
 
 Los detalles están en [cómo funciona el modelo de seguridad](docs/reference.md#how-the-safety-model-works).
 

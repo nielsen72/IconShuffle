@@ -121,7 +121,9 @@ yazmaya asla güvenmez:
 - **Yazmadan önce sorar.** Uygulamada, terminalde ya da asistanla, değişikliklerin tam
   listesini görürsünüz ve onayınız olmadan hiçbir şey yazılmaz.
 - **Bilgisayarınızda kalır.** Düzenleyici yalnız 127.0.0.1 üzerinde çalışır; düzenler,
-  simgeler ve yedekler bilgisayarınızdan çıkmaz. Hesap ve kullanım verisi toplama yok.
+  simgeler ve yedekler bilgisayarınızdan çıkmaz. Hesap ve kullanım verisi toplama yok. Tek
+  istisna isteğe bağlıdır: izin verirseniz düzenleyici, kurduğunuz her uygulamanın türünü
+  Apple'ın herkese açık App Store aramasına sorar ve yalnızca paket kimliğini gönderir.
 
 Ayrıntılar [güvenlik modeli](docs/reference.tr.md#güvenlik-modeli) bölümünde.
 
