@@ -23,8 +23,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from .. import api
-from ..categories import group_into_folders, suggest_folders
+from .. import api, appstore
+from ..appstore import StoreCache
+from ..categories import classify, group_into_folders, suggest_folders
 from ..events import ERROR, WARNING, Event
 from ..icons import IconCache, WallpaperCache
 from ..model import describe, describe_changes, match_folders, to_document
@@ -183,6 +184,12 @@ class Settings:
     """Try USB first, then Wi-Fi: the desktop app, where nobody picks a transport."""
 
 
+def _kind(ident: str, meta: Mapping[str, Any]) -> dict[str, str]:
+    """The app's type for the App Library list, and where it came from."""
+    kind, source = classify(ident, meta)
+    return {"kind": kind, "kind_source": source} if kind and source else {}
+
+
 def _special_ids(state: Any, kinds: Iterable[str]) -> list[str]:
     wanted = set(kinds)
     found = []
@@ -235,6 +242,8 @@ class Session:
         opener: Opener | None = None,
         backend: Backend | None = None,
         icons: Any = None,
+        store_fetch: appstore.Fetch | None = None,
+        store_sleep: Callable[[float], Awaitable[Any]] | None = None,
     ) -> None:
         self.settings = settings
         self._opener = opener
@@ -258,6 +267,16 @@ class Session:
         self.draft_view: dict[str, Any] | None = None
         self._wifi_used = False
         self._backup_details: dict[tuple[str, int, int], Any] = {}
+        # App Store genres (opt-in): not in demo or showcase mode, which show made-up apps.
+        self.store: StoreCache | None = (
+            None
+            if settings.demo or settings.showcase is not None
+            else StoreCache(settings.data_dir / appstore.FILE)
+        )
+        self._store_fetch = store_fetch or appstore.fetch_json
+        self._store_sleep = store_sleep or asyncio.sleep
+        self.store_task: asyncio.Task[Any] | None = None
+        self.store_progress: dict[str, Any] = {"done": 0, "total": 0, "error": None}
 
     # ------------------------------------------------------------------ connection
 
@@ -374,6 +393,8 @@ class Session:
         return self._start("read", self._read_job)
 
     async def _read_job(self, job: Job) -> dict[str, Any]:
+        if self.store_task is not None and not self.store_task.done():
+            self.store_task.cancel()
         await self._release_icons()
         device = await self._connect(job.emit)
         handed_over = False
@@ -406,6 +427,7 @@ class Session:
                 job.emit(Event("read_saved", f"Saved as {saved.name}.", 2, 2, data={"path": saved}))
                 name = saved.name
             handed_over = self._fetch_extras(device)
+            self.start_store_lookups()
         finally:
             if not handed_over:
                 await device.close()
@@ -558,8 +580,74 @@ class Session:
         """The posted view-layout's loose apps, each with a suggested category."""
         if self.read is None:
             raise NoRead("read the phone first")
-        apps = self.read.get("apps", {}) or {}
-        return suggest_folders(layout, apps, names=names, keep_first_page=keep_first_page)
+        return suggest_folders(
+            layout, self._apps_with_store(), names=names, keep_first_page=keep_first_page
+        )
+
+    # ------------------------------------------------------------------ App Store genres
+
+    def _apps_with_store(self) -> dict[str, Any]:
+        """The read's apps, each with ``store_genre`` when lookups are on and it is known."""
+        apps = (self.read or {}).get("apps", {}) or {}
+        store = self.store
+        if store is None or not store.enabled:
+            return dict(apps)
+        return {
+            ident: {**meta, "store_genre": store.genre(ident)}
+            if isinstance(meta, Mapping) and store.genre(ident) is not None
+            else meta
+            for ident, meta in apps.items()
+        }
+
+    def store_state(self) -> dict[str, Any] | None:
+        if self.store is None:
+            return None
+        running = self.store_task is not None and not self.store_task.done()
+        return {
+            "enabled": self.store.enabled,
+            "country": self.store.country,
+            "running": running,
+            **self.store_progress,
+        }
+
+    def set_store(self, enabled: bool, country: Any = None) -> dict[str, Any] | None:
+        """Turn App Store lookups on or off; on starts looking up what is not known yet."""
+        if self.store is None:
+            raise ValueError("App Store types are not used in demo or showcase mode")
+        self.store.enabled = bool(enabled)
+        if country is not None:
+            self.store.country = appstore.country_code(country)
+        self.store.save()
+        if enabled:
+            self.start_store_lookups()
+        elif self.store_task is not None and not self.store_task.done():
+            self.store_task.cancel()
+        return self.store_state()
+
+    def start_store_lookups(self) -> None:
+        store = self.store
+        if store is None or not store.enabled or self.read is None:
+            return
+        if self.store_task is not None and not self.store_task.done():
+            return
+        ids = appstore.wanted(self.read.get("apps", {}) or {})
+
+        def progress(done: int, total: int) -> None:
+            self.store_progress = {"done": done, "total": total, "error": None}
+
+        async def run() -> None:
+            try:
+                await appstore.fill(
+                    store, ids, fetch=self._store_fetch, progress=progress, sleep=self._store_sleep
+                )
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # network trouble: keep what was found, say so
+                log.warning("App Store lookup failed: %s", exc)
+                self.store_progress = {**self.store_progress, "error": str(exc)}
+
+        self.store_progress = {"done": 0, "total": 0, "error": None}
+        self.store_task = asyncio.get_running_loop().create_task(run())
 
     def group_folders(
         self, layout: Mapping[str, Any], groups: Iterable[Mapping[str, Any]]
@@ -686,6 +774,8 @@ class Session:
             log.warning("waiting for the running %s to finish", job.kind)
             with contextlib.suppress(BaseException):
                 await asyncio.shield(job.task)
+        if self.store_task is not None and not self.store_task.done():
+            self.store_task.cancel()
         await self._release_icons()
         if job is not None and job.running and job.task:
             job.task.cancel()
@@ -697,7 +787,7 @@ class Session:
     def state(self) -> dict[str, Any]:
         read = None
         if self.read is not None and self.view is not None:
-            apps = self.read.get("apps", {}) or {}
+            apps = self._apps_with_store()
             read = {
                 "file": self.read_file.name if self.read_file else None,
                 "at": self.read_at,
@@ -711,6 +801,7 @@ class Session:
                             "name": str(meta.get("name", ident)),
                             "type": str(meta.get("type", "")),
                             "offloaded": bool(meta.get("offloaded")),
+                            **_kind(ident, meta),
                         }
                         for ident, meta in apps.items()
                         if isinstance(meta, Mapping) and not is_hidden_app(meta)
@@ -729,6 +820,7 @@ class Session:
             "job": self.job.to_dict() if self.job else None,
             "icons": self.icon_state(),
             "page_cells": PAGE_CELLS,
+            "appstore": self.store_state(),
         }
 
     def icon_state(self) -> dict[str, Any]:

@@ -41,7 +41,7 @@
   "library.hint_home": { "one": "1 app is on the home screen. Click its label to see where.", "other": "{count} apps are on the home screen. Click a label to see where." },
   "library.hint_all": { "one": "1 installed app in all.", "other": "{count} installed apps in all." },
   "library.hint_empty": "Installed apps that are not on the home screen show up here.",
-  "library.search": "Search apps",
+  "library.search": "Search by name or type",
   "library.search_label": "Search the App Library",
   "library.no_match": "No app matches “{query}”.",
   "library.all_shown": "Every installed app is on the home screen.",
@@ -467,5 +467,18 @@
   "event.rolling_back": "The new layout could not be verified. Rolling back to the backup...",
   "event.rolled_back": "Rollback written and verified. The device is back to its previous layout.",
   "event.rollback_failed": "CRITICAL: the rollback could not be verified either. Backup kept as {file}.",
-  "event.rereading": "Reading the home screen again..."
+  "event.rereading": "Reading the home screen again...",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "Get app types from the App Store?",
+  "appstore.ask_text": "IconShuffle can look up your apps in the App Store and use their category as the type, so you can search for Games or Finance, say. Only app ids are sent to Apple, never names, layouts or anything else about you or the phone. Each app is looked up once. Without lookups IconShuffle guesses the type from the name. You can change this at the bottom of the App Library.",
+  "appstore.yes": "Yes, get types",
+  "appstore.no": "No thanks",
+  "appstore.toggle": "Get app types from the App Store",
+  "appstore.toggle_title": "Sends only app ids to Apple's public lookup",
+  "appstore.progress": "Getting app types… {done} of {total}",
+  "appstore.starting": "Getting app types…",
+  "appstore.failed": "The App Store did not answer. Types are guessed until the next read.",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "guessed"
 }

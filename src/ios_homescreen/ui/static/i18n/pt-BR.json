@@ -41,7 +41,7 @@
   "library.hint_home": { "one": "{count} app está na tela inicial. Clique na etiqueta para ver onde.", "many": "{count} apps estão na tela inicial. Clique em uma etiqueta para ver onde.", "other": "{count} apps estão na tela inicial. Clique em uma etiqueta para ver onde." },
   "library.hint_all": { "one": "{count} app instalado no total.", "many": "{count} apps instalados no total.", "other": "{count} apps instalados no total." },
   "library.hint_empty": "Os apps instalados que não estão na tela inicial aparecem aqui.",
-  "library.search": "Buscar apps",
+  "library.search": "Buscar por nome ou tipo",
   "library.search_label": "Buscar na Biblioteca de Apps",
   "library.no_match": "Nenhum app corresponde a “{query}”.",
   "library.all_shown": "Todos os apps instalados estão na tela inicial.",
@@ -467,5 +467,18 @@
   "event.rolling_back": "Não foi possível conferir o novo layout. Voltando ao backup...",
   "event.rolled_back": "Backup gravado e conferido. O aparelho voltou ao layout anterior.",
   "event.rollback_failed": "CRÍTICO: também não foi possível conferir a volta ao backup. Backup salvo como {file}.",
-  "event.rereading": "Lendo a tela inicial de novo..."
+  "event.rereading": "Lendo a tela inicial de novo...",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "Obter tipos de app da App Store?",
+  "appstore.ask_text": "O IconShuffle pode consultar seus apps na App Store e usar a categoria deles como tipo, para você buscar, por exemplo, Jogos ou Finanças. Só os identificadores dos apps são enviados à Apple, nunca nomes, layouts ou qualquer coisa sobre você ou o telefone. Cada app é consultado uma vez. Sem consultas, o IconShuffle adivinha o tipo pelo nome. Você pode mudar isso no fim da Biblioteca de Apps.",
+  "appstore.yes": "Sim, obter tipos",
+  "appstore.no": "Não, obrigado",
+  "appstore.toggle": "Obter tipos de app da App Store",
+  "appstore.toggle_title": "Envia só identificadores de app para a consulta pública da Apple",
+  "appstore.progress": "Obtendo tipos de app… {done} de {total}",
+  "appstore.starting": "Obtendo tipos de app…",
+  "appstore.failed": "A App Store não respondeu. Os tipos são adivinhados até a próxima leitura.",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "adivinhado"
 }

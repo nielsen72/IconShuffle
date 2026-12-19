@@ -319,6 +319,13 @@ Inside the data directory: `pulls/pull-*.plist` (what `pull`, `push` and the edi
 from the phone) and `backups/backup-*.plist`. The only file written elsewhere is the layout
 file `pull` writes: `layout.toml` in the current directory, or the path you give.
 
+The editor also keeps `appstore.json` there once you answer its question about app types:
+whether App Store lookups are on, the store country, and the App Store genre of every app it
+has looked up. Lookups are off until you say yes. They send only the bundle ids of apps you
+installed (never `com.apple.*` or system apps) to `https://itunes.apple.com/lookup`, a batch
+at a time with a pause between requests, and an app that has an answer is not asked again.
+Delete the file to be asked again.
+
 ## Python API
 
 ```python

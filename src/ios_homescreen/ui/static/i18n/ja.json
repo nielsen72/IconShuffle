@@ -41,7 +41,7 @@
   "library.hint_home": { "other": "ホーム画面に{count}個のAppがあります。ラベルをクリックすると場所を表示します。" },
   "library.hint_all": { "other": "インストール済みのAppは全部で{count}個です。" },
   "library.hint_empty": "インストール済みでホーム画面にないAppがここに表示されます。",
-  "library.search": "Appを検索",
+  "library.search": "名前または種類で検索",
   "library.search_label": "Appライブラリを検索",
   "library.no_match": "「{query}」に一致するAppはありません。",
   "library.all_shown": "インストール済みのAppはすべてホーム画面にあります。",
@@ -467,5 +467,18 @@
   "event.rolling_back": "新しい配置を確認できませんでした。バックアップに戻しています…",
   "event.rolled_back": "元に戻して確認しました。デバイスは以前の配置に戻っています。",
   "event.rollback_failed": "重大：元に戻した配置も確認できませんでした。バックアップは{file}として保存されています。",
-  "event.rereading": "ホーム画面をもう一度読み込んでいます…"
+  "event.rereading": "ホーム画面をもう一度読み込んでいます…",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "App Storeから App の種類を取得しますか?",
+  "appstore.ask_text": "IconShuffle は App Store で App を調べ、そのカテゴリを種類として使えます。「ゲーム」や「ファイナンス」などで検索できるようになります。Apple に送られるのは App の ID だけで、名前やレイアウト、あなたや iPhone に関する情報は送られません。各 App は一度だけ調べます。調べない場合は名前から種類を推測します。App ライブラリの下部でいつでも変更できます。",
+  "appstore.yes": "はい、取得する",
+  "appstore.no": "いいえ",
+  "appstore.toggle": "App Storeから App の種類を取得",
+  "appstore.toggle_title": "Apple の公開検索に App の ID だけを送信します",
+  "appstore.progress": "App の種類を取得中… {done}/{total}",
+  "appstore.starting": "App の種類を取得中…",
+  "appstore.failed": "App Store が応答しませんでした。次の読み込みまで種類は推測です。",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "推測"
 }

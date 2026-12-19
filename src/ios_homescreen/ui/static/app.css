@@ -598,6 +598,43 @@ svg {
   text-overflow: ellipsis;
 }
 
+/* The app's type under its name, and where it comes from. */
+.lib-kind {
+  font-size: var(--t-small);
+  color: var(--pencil);
+  overflow-wrap: anywhere;
+}
+
+/* App Store lookups: a switch at the foot of the list, with the progress. */
+.lib-store {
+  flex: none;
+  padding: 8px 24px 12px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-small);
+  color: var(--graphite);
+}
+
+.lib-store-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.lib-store-toggle input {
+  margin: 0;
+  accent-color: var(--signal);
+}
+
+.lib-store-line {
+  margin: 4px 0 0;
+  color: var(--pencil);
+}
+
+.lib-store-line.is-error {
+  color: var(--ochre);
+}
+
 /* The filter over the list: only in the library, on the home screen, or all. */
 .lib-filter {
   display: flex;

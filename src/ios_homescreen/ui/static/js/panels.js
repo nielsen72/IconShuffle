@@ -46,11 +46,56 @@ function whereText(draft, id) {
   return t("library.where_folder", { where: folder ? place(folder.c) : "", folder: folder?.item.name || "" });
 }
 
+// The app's type, and where it comes from: the App Store, or a guess from its name.
+function kindText(app) {
+  if (!app.kind) return "";
+  const source = t(app.kind_source === "appstore" ? "appstore.source_store" : "appstore.source_guess");
+  return `${t(`category.${app.kind}`)} · ${source}`;
+}
+
+function KindNote({ app }) {
+  const text = kindText(app);
+  return text ? html`<span class="lib-kind">${text}</span>` : null;
+}
+
+function matches(app, query) {
+  return (
+    app.name.toLocaleLowerCase().includes(query) ||
+    app.id.toLowerCase().includes(query) ||
+    (app.kind ? t(`category.${app.kind}`).toLocaleLowerCase().includes(query) : false)
+  );
+}
+
+// Lookups in the App Store: a switch at the foot of the list, and how far they are.
+function StoreFooter({ store }) {
+  if (!store) return null;
+  let line = null;
+  if (store.enabled && store.running) {
+    line = store.total
+      ? t("appstore.progress", { done: store.done, total: store.total })
+      : t("appstore.starting");
+  } else if (store.enabled && store.error) {
+    line = t("appstore.failed");
+  }
+  return html`<div class="lib-store">
+    <label class="lib-store-toggle" title=${t("appstore.toggle_title")}>
+      <input
+        type="checkbox"
+        checked=${Boolean(store.enabled)}
+        onChange=${(e) => actions.setAppStore(e.currentTarget.checked)}
+      />
+      <span>${t("appstore.toggle")}</span>
+    </label>
+    ${line ? html`<p class=${`lib-store-line${store.error && !store.running ? " is-error" : ""}`} role="status">${line}</p>` : null}
+  </div>`;
+}
+
 function PlacedRow({ app }) {
   return html`<li class="lib-row is-placed">
     <div class="lib-icon"><${Icon} id=${app.id} name=${app.name} /></div>
     <div class="lib-text">
       <span class="lib-name">${app.name}</span>
+      <${KindNote} app=${app} />
     </div>
     <button
       class="lib-where"
@@ -102,7 +147,7 @@ function LibraryRow({ app }) {
     <div class="lib-icon" ref=${icon}><${Icon} id=${app.id} name=${app.name} /></div>
     <div class="lib-text">
       <span class="lib-name">${app.name}</span>
-      ${app.leaving ? html`<span class="lib-note">${t("library.leaving")}</span>` : null}
+      ${app.leaving ? html`<span class="lib-note">${t("library.leaving")}</span>` : html`<${KindNote} app=${app} />`}
     </div>
     ${deletable
       ? html`<button class="lib-add lib-delete" disabled=${state.job?.state === "running"} title=${t("delete.confirm")} aria-label=${t("library.delete_label", { name: app.name })} onClick=${() => actions.askDelete(app)}>
@@ -125,7 +170,7 @@ export function LibraryPanel() {
   const listed = filter === "all" ? everything : everything.filter((app) => Boolean(app.where) === (filter === "home"));
   const query = state.search.trim().toLocaleLowerCase();
   const shown = query
-    ? listed.filter((app) => app.name.toLocaleLowerCase().includes(query) || app.id.toLowerCase().includes(query))
+    ? listed.filter((app) => matches(app, query))
     : listed;
   const drag = state.drag;
   const target = drag?.target;
@@ -167,6 +212,7 @@ export function LibraryPanel() {
             : t("library.none_home")}
         </div>`
       : null}
+    ${state.draft ? html`<${StoreFooter} store=${state.server?.appstore} />` : null}
     <div class="drop-hint" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 12h10l1-12M9 7V4h6v3" /></svg>
       <span>${over && target.invalid ? refusalShort(target.invalid) : t("library.drop")}</span>

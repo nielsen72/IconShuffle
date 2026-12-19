@@ -118,7 +118,9 @@ confia numa gravação que não consegue ver:
 - **Pergunta antes de gravar.** Você vê a lista completa de mudanças e dá o seu sim, seja no
   app, no terminal ou com um agente.
 - **Fica no seu computador.** O editor só escuta em 127.0.0.1; layouts, ícones e backups
-  nunca saem da sua máquina. Sem conta, sem telemetria.
+  nunca saem da sua máquina. Sem conta, sem telemetria. A única exceção é opcional: se você
+  aceitar, o editor consulta a busca pública da App Store para saber o tipo de cada app
+  instalado, enviando só o bundle id.
 
 Os detalhes estão em [como funciona o modelo de segurança](docs/reference.md#how-the-safety-model-works).
 

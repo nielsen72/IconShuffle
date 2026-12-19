@@ -117,7 +117,9 @@ write it cannot see:
 - **Asks before it writes.** You see the full list of changes and say yes, whether you use the
   app, the terminal or an agent.
 - **Stays on your computer.** The editor listens on 127.0.0.1 only; layouts, icons and backups
-  never leave your machine. No account, no telemetry.
+  never leave your machine. No account, no telemetry. The one exception is opt-in: if you
+  say yes, the editor asks Apple's public App Store lookup for the type of each app you
+  installed, sending only its bundle id.
 
 The details are in [how the safety model works](docs/reference.md#how-the-safety-model-works).
 
