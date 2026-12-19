@@ -3,6 +3,11 @@
 
   "action.apply": "適用",
   "action.cancel": "キャンセル",
+  "apple.start": "Appleデバイスを起動",
+  "apple.starting": "Appleデバイスを起動中…",
+  "apple.started": "Appleデバイスを起動しています。IconShuffleがまもなく再試行します。",
+  "apple.missing": "Appleデバイスがインストールされていません。Microsoft Storeからインストールしてください。",
+  "apple.failed": "Appleデバイスを起動できませんでした。自分で開いてから、もう一度お試しください。",
   "action.close": "閉じる",
   "action.dismiss": "閉じる",
   "action.done": "完了",
@@ -335,10 +340,10 @@
     "このサービスはmacOSが自動で実行します。iPhoneを取り外して接続し直し、もう一度お試しください。",
     "それでも失敗する場合は、Macを再起動してください。"
   ],
-  "error.usbmuxd_unreachable.win32.title": "Appleデバイスがインストールされていません",
+  "error.usbmuxd_unreachable.win32.title": "Appleデバイスに接続できません",
   "error.usbmuxd_unreachable.win32.steps": [
-    "Microsoft StoreからAppleデバイスをインストールしてください（iTunesでも可）。iPhoneと通信するサービスが含まれています。",
-    "iPhoneを接続し直してから、もう一度お試しください。"
+    "IconShuffleがUSBでiPhoneに接続するには、Appleデバイスが起動している必要があります。「Appleデバイスを起動」をクリックするか、自分で開いてから、もう一度お試しください。",
+    "Appleデバイスがない場合は、Microsoft Storeからインストールしてください（iTunesでも可）。"
   ],
   "error.usbmuxd_unreachable.linux.title": "usbmuxdが実行されていません",
   "error.usbmuxd_unreachable.linux.steps": [

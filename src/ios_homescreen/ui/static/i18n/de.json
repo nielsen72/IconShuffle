@@ -3,6 +3,11 @@
 
   "action.apply": "Anwenden",
   "action.cancel": "Abbrechen",
+  "apple.start": "Apple-Geräte starten",
+  "apple.starting": "Apple-Geräte wird gestartet …",
+  "apple.started": "Apple-Geräte startet. IconShuffle versucht es gleich noch einmal.",
+  "apple.missing": "Apple-Geräte ist nicht installiert. Installier es aus dem Microsoft Store.",
+  "apple.failed": "Apple-Geräte konnte nicht gestartet werden. Öffne es selbst und versuch es noch einmal.",
   "action.close": "Schließen",
   "action.dismiss": "Ausblenden",
   "action.done": "Fertig",
@@ -335,10 +340,10 @@
     "macOS startet ihn selbst: Zieh das iPhone ab, schließ es wieder an und versuch es erneut.",
     "Wenn es weiter fehlschlägt, starte den Mac neu."
   ],
-  "error.usbmuxd_unreachable.win32.title": "Apple-Geräte ist nicht installiert",
+  "error.usbmuxd_unreachable.win32.title": "Keine Verbindung zu Apple-Geräte",
   "error.usbmuxd_unreachable.win32.steps": [
-    "Installier Apple-Geräte aus dem Microsoft Store (iTunes geht auch): Es bringt den Dienst mit, der mit dem iPhone spricht.",
-    "Schließ das iPhone erneut an und versuch es noch einmal."
+    "Apple-Geräte muss laufen, damit IconShuffle das iPhone über USB erreicht. Tipp auf „Apple-Geräte starten“ oder öffne es selbst und versuch es noch einmal.",
+    "Wenn du Apple-Geräte nicht hast, installier es aus dem Microsoft Store (iTunes geht auch)."
   ],
   "error.usbmuxd_unreachable.linux.title": "usbmuxd läuft nicht",
   "error.usbmuxd_unreachable.linux.steps": [

@@ -32,6 +32,7 @@ initState({
   menu: null,
   toasts: [],
   search: "",
+  appleStarting: false,
   // The App Library list: "library" (not on the home screen), "home" or "all".
   libraryFilter: "library",
   icons: { available: new Set(), pending: false },
@@ -290,6 +291,34 @@ async function runRead() {
   }
   const finished = await settle(job);
   if (finished?.state === "done") toast(t("toast.read_done"), { tone: "success" });
+  return finished;
+}
+
+// Windows: the Microsoft Store version of Apple Devices carries Apple Mobile Device
+// Service, which may only run while the app does. Open the app, then read again until the
+// service answers; it takes a few seconds to start.
+const APPLE_TRIES = 6;
+const APPLE_WAIT_MS = 3000;
+
+export async function startAppleDevices() {
+  if (getState().appleStarting) return;
+  setState({ appleStarting: true, dialog: null });
+  try {
+    try {
+      await post("/api/apple-devices/start", {});
+    } catch (error) {
+      toast(t(error?.code === "apple_devices_missing" ? "apple.missing" : "apple.failed"), { tone: "error" });
+      return;
+    }
+    toast(t("apple.started"));
+    for (let attempt = 0; attempt < APPLE_TRIES; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, APPLE_WAIT_MS));
+      const finished = await runRead();
+      if (finished?.error?.code !== "usbmuxd_unreachable") return;
+    }
+  } finally {
+    setState({ appleStarting: false });
+  }
 }
 
 export function openApply() {

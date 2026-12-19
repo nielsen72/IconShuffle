@@ -54,11 +54,12 @@ if sys.platform == "darwin":
     _RESTART = "If every attempt times out, unplug the iPhone and plug it in again."
 elif sys.platform == "win32":
     _NO_SERVICE = (
-        "Apple Devices is not installed",
+        "No connection to Apple Devices",
         [
-            "Install Apple Devices from the Microsoft Store (iTunes works too): it brings the "
-            "service that talks to the iPhone.",
-            "Plug the iPhone in again, then try again.",
+            "Apple Devices has to be running for IconShuffle to reach the iPhone over USB. "
+            "Click Start Apple Devices, or open it yourself, and try again.",
+            "If you don't have Apple Devices, install it from the Microsoft Store (iTunes "
+            "works too).",
         ],
     )
     _RESTART = (

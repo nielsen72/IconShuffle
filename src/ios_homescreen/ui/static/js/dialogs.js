@@ -5,7 +5,7 @@ import * as actions from "./actions.js";
 import { FoldersDialog } from "./folders.js";
 import { html } from "./html.js";
 import { t } from "./i18n.js";
-import { describeChange, errorText, eventText, formatDate, issueText, relativeTime } from "./messages.js";
+import { describeChange, errorText, eventText, formatDate, issueText, relativeTime, system } from "./messages.js";
 import { MAX_PAGES } from "./layout.js";
 import { FOLDABLE, REMOVABLE, STUCK, allItems, blockReason, locate, removeAll, removeId, tidyFolders } from "./ops.js";
 import { renderCode } from "./phone.js";
@@ -272,6 +272,7 @@ function ShowcaseNotice() {
 function ErrorDialog() {
   const { dialog } = getState();
   const error = errorText(dialog.error);
+  const apple = error?.code === "usbmuxd_unreachable" && system() === "win32";
   return html`<${Modal} title=${error.title}>
     <h3 class="modal-title">${error.title}</h3>
     ${error.steps?.length ? html`<ol class="screen-steps">${error.steps.map((s) => html`<li>${renderCode(s)}</li>`)}</ol>` : null}
@@ -280,7 +281,10 @@ function ErrorDialog() {
       <button class="btn" onClick=${close}>${t("action.close")}</button>
       ${dialog.closeOnly
         ? null
-        : html`<button class="btn btn-primary" onClick=${() => actions.readFromPhone({ confirmed: true })}>${t("action.try_again")}</button>`}
+        : html`<button class=${`btn${apple ? "" : " btn-primary"}`} onClick=${() => actions.readFromPhone({ confirmed: true })}>${t("action.try_again")}</button>`}
+      ${apple && !dialog.closeOnly
+        ? html`<button class="btn btn-primary" onClick=${actions.startAppleDevices}>${t("apple.start")}</button>`
+        : null}
     </div>
   <//>`;
 }

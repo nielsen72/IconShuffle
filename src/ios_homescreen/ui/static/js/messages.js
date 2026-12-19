@@ -162,7 +162,7 @@ const GENERIC_TITLES = {
 
 // The USB service help depends on the system, like ui/errors.py. The editor only
 // listens on 127.0.0.1, so the browser runs on the same system as the server.
-function system() {
+export function system() {
   const name = navigator.userAgentData?.platform || navigator.platform || "";
   if (/^mac/i.test(name)) return "darwin";
   if (/^win/i.test(name)) return "win32";

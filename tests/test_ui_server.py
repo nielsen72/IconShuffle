@@ -1099,3 +1099,49 @@ def test_a_wifi_read_that_fails_after_the_retry_leaves_the_reason(tmp_path, show
     assert state["error"]["code"] == "not_advertising"
     assert state["error"]["title"] == "The iPhone did not answer on the network"
     assert state["error"]["steps"]
+
+
+# ------------------------------------------------------------------ Apple Devices (Windows)
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "code"),
+    [
+        (None, 200, None),
+        ("apple_devices_missing", 404, "apple_devices_missing"),
+        ("apple_devices_failed", 500, "apple_devices_failed"),
+        ("not_windows", 400, "not_windows"),
+    ],
+)
+def test_start_apple_devices(make_api, monkeypatch, error, status, code):
+    from ios_homescreen import apple_devices
+
+    started = []
+
+    def fake_start():
+        started.append(True)
+        if error:
+            raise apple_devices.AppleDevicesError("x", code=error)
+
+    monkeypatch.setattr(apple_devices, "start", fake_start)
+    api = make_api()
+
+    answer = api.post("/api/apple-devices/start")
+
+    assert answer.status_code == status
+    assert started == [True]
+    if code:
+        assert answer.json()["code"] == code
+    else:
+        assert answer.json() == {"started": True}
+
+
+def test_start_apple_devices_needs_the_token(make_api, monkeypatch):
+    from ios_homescreen import apple_devices
+
+    monkeypatch.setattr(apple_devices, "start", lambda: pytest.fail("started without the token"))
+    api = make_api()
+
+    answer = api.client.post("/api/apple-devices/start", json={})
+
+    assert answer.status_code == 403

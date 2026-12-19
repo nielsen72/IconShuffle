@@ -126,8 +126,9 @@ def usb_service_help(platform: str = sys.platform) -> tuple[str, str]:
         )
     if platform == "win32":
         return (
-            "cannot reach Apple Mobile Device Service. Install Apple Devices from the "
-            "Microsoft Store (iTunes works too), then plug the iPhone in again.",
+            "cannot reach Apple Mobile Device Service. Open Apple Devices, which starts it, "
+            "and try again; if you don't have it, install it from the Microsoft Store "
+            "(iTunes works too).",
             "otherwise restart Apple Mobile Device Service (in Services) and reconnect.",
         )
     return (
