@@ -50,6 +50,7 @@
   "library.add_title": "Føj til side {page}",
   "library.add_label": "Føj {name} til side {page}",
   "library.delete_label": "Slet {name}",
+  "library.resize_label": "Ændr bredden på App-biblioteket: træk, eller brug piletasterne",
   "library.filter_label": "Vis",
   "library.filter_library": "Kun i bibliotek",
   "library.filter_home": "På hjemmeskærm",

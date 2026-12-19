@@ -105,7 +105,18 @@ function PlacedRow({ app }) {
     >
       ${app.where}
     </button>
+    <${DeleteButton} app=${app} />
   </li>`;
+}
+
+// Only apps a person installed can be deleted, wherever they are; the phone closes the
+// gap an app on the home screen leaves.
+function DeleteButton({ app }) {
+  const state = getState();
+  if (app.type !== "User" || state.server?.showcase) return null;
+  return html`<button class="lib-add lib-delete" disabled=${state.job?.state === "running"} title=${t("delete.confirm")} aria-label=${t("library.delete_label", { name: app.name })} onClick=${() => actions.askDelete(app)}>
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 12h10l1-12M9 7V4h6v3" /></svg>
+  </button>`;
 }
 
 function FilterChips({ value }) {
@@ -130,9 +141,6 @@ function LibraryRow({ app }) {
   const state = getState();
   const selected = state.selected.includes(app.id);
   const page = state.page + 1;
-  // Built-in apps cannot be deleted from here, and an app still on the phone's home
-  // screen goes to the App Library first (Apply).
-  const deletable = app.type === "User" && !app.leaving && !state.server?.showcase;
   return html`<li
     class=${`lib-row${selected ? " is-selected" : ""}`}
     onClick=${(event) => {
@@ -149,11 +157,7 @@ function LibraryRow({ app }) {
       <span class="lib-name">${app.name}</span>
       ${app.leaving ? html`<span class="lib-note">${t("library.leaving")}</span>` : html`<${KindNote} app=${app} />`}
     </div>
-    ${deletable
-      ? html`<button class="lib-add lib-delete" disabled=${state.job?.state === "running"} title=${t("delete.confirm")} aria-label=${t("library.delete_label", { name: app.name })} onClick=${() => actions.askDelete(app)}>
-          <svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 12h10l1-12M9 7V4h6v3" /></svg>
-        </button>`
-      : null}
+    <${DeleteButton} app=${app} />
     <button class="lib-add" title=${t("library.add_title", { page })} aria-label=${t("library.add_label", { name: app.name, page })} onClick=${() => actions.addFromLibrary(app)}>
       <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
     </button>
@@ -161,6 +165,86 @@ function LibraryRow({ app }) {
       <svg viewBox="0 0 10 16"><circle cx="3" cy="3" r="1.3" /><circle cx="7" cy="3" r="1.3" /><circle cx="3" cy="8" r="1.3" /><circle cx="7" cy="8" r="1.3" /><circle cx="3" cy="13" r="1.3" /><circle cx="7" cy="13" r="1.3" /></svg>
     </span>
   </li>`;
+}
+
+// The App Library's width: drag its right edge, or focus the edge and use the arrow
+// keys; a double click goes back to the default. The page remembers the last width.
+const WIDTH_KEY = "iconshuffle.libraryWidth";
+const MIN_WIDTH = 240;
+const MAX_WIDTH = 600;
+// The phone and the changes panel keep at least this much of the window.
+const KEEP_FOR_REST = 760;
+
+function clampWidth(width) {
+  const room = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, window.innerWidth - KEEP_FOR_REST));
+  return Math.round(Math.max(MIN_WIDTH, Math.min(room, width)));
+}
+
+export function savedLibraryWidth() {
+  try {
+    const value = Number(localStorage.getItem(WIDTH_KEY));
+    return value >= MIN_WIDTH && value <= MAX_WIDTH ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberWidth(width) {
+  try {
+    if (width) localStorage.setItem(WIDTH_KEY, String(width));
+    else localStorage.removeItem(WIDTH_KEY);
+  } catch {
+    // private windows may refuse; the width then lasts until the page closes
+  }
+}
+
+function ResizeHandle({ panel }) {
+  const state = getState();
+  const current = () => state.libraryWidth || panel.current?.getBoundingClientRect().width || 300;
+  const set = (width) => setState({ libraryWidth: width === null ? null : clampWidth(width) });
+  return html`<div
+    class="lib-resize"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label=${t("library.resize_label")}
+    aria-valuemin=${MIN_WIDTH}
+    aria-valuemax=${MAX_WIDTH}
+    aria-valuenow=${Math.round(current())}
+    tabindex="0"
+    onPointerDown=${(event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const handle = event.currentTarget;
+      const startX = event.clientX;
+      const startWidth = current();
+      handle.setPointerCapture(event.pointerId);
+      handle.classList.add("is-active");
+      const move = (e) => set(startWidth + e.clientX - startX);
+      const end = () => {
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", end);
+        handle.removeEventListener("pointercancel", end);
+        handle.classList.remove("is-active");
+        rememberWidth(getState().libraryWidth);
+      };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", end);
+      handle.addEventListener("pointercancel", end);
+    }}
+    onDblClick=${() => {
+      set(null);
+      rememberWidth(null);
+    }}
+    onKeyDown=${(event) => {
+      const step = event.shiftKey ? 40 : 10;
+      const by = { ArrowLeft: -step, ArrowRight: step }[event.key];
+      if (!by) return;
+      event.preventDefault();
+      event.stopPropagation();
+      set(current() + by);
+      rememberWidth(getState().libraryWidth);
+    }}
+  ></div>`;
 }
 
 export function LibraryPanel() {
@@ -176,11 +260,14 @@ export function LibraryPanel() {
   const target = drag?.target;
   const dropping = drag && !drag.fromLibrary;
   const over = target?.zone === "library";
+  const panel = useRef(null);
   return html`<aside
+    ref=${panel}
     class=${`panel library${state.drawer === "library" ? " is-open" : ""}${dropping ? " is-drop" : ""}${over ? " is-over" : ""}${over && target.invalid ? " is-refused" : ""}`}
     data-zone="library"
     aria-label=${t("library.title")}
   >
+    <${ResizeHandle} panel=${panel} />
     <header class="panel-head">
       <h2>${t("library.title")}</h2>
     </header>

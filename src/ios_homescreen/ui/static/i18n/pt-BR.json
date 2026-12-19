@@ -50,6 +50,7 @@
   "library.add_title": "Adicionar à página {page}",
   "library.add_label": "Adicionar {name} à página {page}",
   "library.delete_label": "Apagar {name}",
+  "library.resize_label": "Mudar a largura da Biblioteca de Apps: arraste ou use as setas",
   "library.filter_label": "Mostrar",
   "library.filter_library": "Só na biblioteca",
   "library.filter_home": "Na Tela de Início",

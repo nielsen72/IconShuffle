@@ -50,6 +50,7 @@
   "library.add_title": "Añadir a la página {page}",
   "library.add_label": "Añadir {name} a la página {page}",
   "library.delete_label": "Eliminar {name}",
+  "library.resize_label": "Cambiar el ancho de la Biblioteca de apps: arrastra o usa las flechas",
   "library.filter_label": "Mostrar",
   "library.filter_library": "Solo en la biblioteca",
   "library.filter_home": "En la pantalla de inicio",

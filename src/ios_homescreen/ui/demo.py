@@ -16,7 +16,7 @@ from copy import deepcopy
 from datetime import datetime
 from typing import Any
 
-from ..state import split_state, validate_write_payload
+from ..state import is_folder, item_id, item_kind, split_state, validate_write_payload
 from .demo_icons import icon_svg
 
 _MODIFIED = datetime(2026, 9, 1, 9, 41, 0)
@@ -301,6 +301,8 @@ class DemoDevice:
     async def uninstall(self, ident: str) -> None:
         await self._pause(2)
         self._installed.pop(ident, None)
+        # Like the phone: the app's icon leaves the dock, the pages and its folder.
+        self._state = [_without(section, ident) for section in self._state]
 
     async def write_state(self, payload: Any) -> None:
         validate_write_payload(payload)
@@ -323,3 +325,15 @@ class DemoDevice:
 
     async def close(self) -> None:
         return None
+
+
+def _without(items: list[Any], ident: str) -> list[Any]:
+    kept = []
+    for item in items:
+        if is_folder(item):
+            pages = [_without(page, ident) for page in item.get("iconLists", [])]
+            item = {**item, "iconLists": pages}
+        elif item_kind(item) == "app" and item_id(item) == ident:
+            continue
+        kept.append(item)
+    return kept
