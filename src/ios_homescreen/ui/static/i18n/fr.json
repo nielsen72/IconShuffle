@@ -3,6 +3,11 @@
 
   "action.apply": "Appliquer",
   "action.cancel": "Annuler",
+  "apple.start": "Ouvrir Appareils Apple",
+  "apple.starting": "Ouverture de Appareils Apple…",
+  "apple.started": "Appareils Apple s'ouvre. IconShuffle réessaie dans un instant.",
+  "apple.missing": "Appareils Apple n'est pas installé. Installez-le depuis le Microsoft Store.",
+  "apple.failed": "Impossible d'ouvrir Appareils Apple. Ouvrez-le vous-même, puis réessayez.",
   "action.close": "Fermer",
   "action.dismiss": "Ignorer",
   "action.done": "Terminé",
@@ -335,10 +340,10 @@
     "macOS le lance lui-même : débranchez l'iPhone, rebranchez-le et réessayez.",
     "Si le problème persiste, redémarrez le Mac."
   ],
-  "error.usbmuxd_unreachable.win32.title": "Appareils Apple n'est pas installé",
+  "error.usbmuxd_unreachable.win32.title": "Pas de connexion à Appareils Apple",
   "error.usbmuxd_unreachable.win32.steps": [
-    "Installez Appareils Apple depuis le Microsoft Store (iTunes convient aussi) : il fournit le service qui communique avec l'iPhone.",
-    "Rebranchez l'iPhone, puis réessayez."
+    "Appareils Apple doit être ouvert pour qu'IconShuffle atteigne l'iPhone en USB. Cliquez sur Ouvrir Appareils Apple, ou ouvrez-le vous-même, puis réessayez.",
+    "Si vous n'avez pas Appareils Apple, installez-le depuis le Microsoft Store (iTunes convient aussi)."
   ],
   "error.usbmuxd_unreachable.linux.title": "usbmuxd n'est pas lancé",
   "error.usbmuxd_unreachable.linux.steps": [

@@ -10,7 +10,7 @@ import * as L from "./layout.js";
 import { findFolder } from "./ops.js";
 import { displayed } from "./preview.js";
 import { t } from "./i18n.js";
-import { errorText, eventText } from "./messages.js";
+import { errorText, eventText, system } from "./messages.js";
 import { getState, setState, useStore } from "./store.js";
 import { Badge, Visual, widgetLabel } from "./visuals.js";
 
@@ -255,6 +255,7 @@ function ScreenMessage() {
   const job = state.job;
   const reading = job && job.kind === "read" && job.state === "running";
   const error = errorText(state.server?.error);
+  const apple = error?.code === "usbmuxd_unreachable" && system() === "win32";
   if (state.draft && !reading) return null;
   if (state.draft && reading) return null;
   if (reading || state.boot === "loading") {
@@ -277,7 +278,12 @@ function ScreenMessage() {
         ${error.steps?.length
           ? html`<ol class="screen-steps">${error.steps.map((step) => html`<li>${renderCode(step)}</li>`)}</ol>`
           : null}
-        <button class="btn btn-primary" onClick=${() => actions.readFromPhone({ confirmed: true })}>${t("action.try_again")}</button>
+        ${apple
+          ? html`<button class="btn btn-primary" disabled=${state.appleStarting} onClick=${actions.startAppleDevices}>
+              ${state.appleStarting ? t("apple.starting") : t("apple.start")}
+            </button>`
+          : null}
+        <button class=${`btn${apple ? "" : " btn-primary"}`} onClick=${() => actions.readFromPhone({ confirmed: true })}>${t("action.try_again")}</button>
         ${error.detail ? html`<details class="screen-detail"><summary>${t("error.details")}</summary><code>${error.detail}</code></details>` : null}
       </div>
     </div>`;

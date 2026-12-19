@@ -24,6 +24,7 @@ Endpoints (all under the guard in :mod:`.security`):
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import json
@@ -39,6 +40,8 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 
+from .. import apple_devices
+from ..apple_devices import AppleDevicesError
 from ..planner import LayoutError
 from ..state import StateError
 from .errors import friendly
@@ -283,6 +286,14 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         ident = request.path_params["ident"]
         return image(request, session.icon(ident) if _ICON_ID.match(ident) else None)
 
+    async def start_apple_devices(request: Request) -> Response:
+        try:
+            await asyncio.to_thread(apple_devices.start)
+        except AppleDevicesError as exc:
+            status = {"apple_devices_missing": 404, "not_windows": 400}.get(exc.code, 500)
+            return _error(status, exc.code, str(exc))
+        return JSONResponse({"started": True})
+
     async def wallpaper(request: Request) -> Response:
         return image(request, session.wallpaper_image())
 
@@ -302,6 +313,7 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         Route("/api/folders", folders, methods=["POST"]),
         Route("/api/apply", apply, methods=["POST"]),
         Route("/api/apps/delete", delete, methods=["POST"]),
+        Route("/api/apple-devices/start", start_apple_devices, methods=["POST"]),
         Route("/api/job", job, methods=["GET"]),
         Route("/api/job/events", job_events, methods=["GET"]),
         Route("/api/backups", backups, methods=["GET"]),

@@ -3,6 +3,11 @@
 
   "action.apply": "Uygula",
   "action.cancel": "Vazgeç",
+  "apple.start": "Apple Devices'ı Başlat",
+  "apple.starting": "Apple Devices başlatılıyor…",
+  "apple.started": "Apple Devices başlatılıyor. IconShuffle birazdan tekrar deneyecek.",
+  "apple.missing": "Apple Devices kurulu değil. Microsoft Store'dan kur.",
+  "apple.failed": "Apple Devices başlatılamadı. Kendin aç ve tekrar dene.",
   "action.close": "Kapat",
   "action.dismiss": "Kapat",
   "action.done": "Tamam",
@@ -335,10 +340,10 @@
     "Bu hizmeti macOS kendisi çalıştırır: iPhone'u çıkarıp yeniden tak ve tekrar dene.",
     "Sorun sürerse Mac'i yeniden başlat."
   ],
-  "error.usbmuxd_unreachable.win32.title": "Apple Devices kurulu değil",
+  "error.usbmuxd_unreachable.win32.title": "Apple Devices bağlantısı yok",
   "error.usbmuxd_unreachable.win32.steps": [
-    "Microsoft Store'dan Apple Devices'ı kur (iTunes da olur): iPhone'la konuşan hizmet onunla gelir.",
-    "iPhone'u yeniden tak, sonra tekrar dene."
+    "IconShuffle'ın iPhone'a USB ile ulaşması için Apple Devices açık olmalı. Apple Devices'ı Başlat'a tıkla ya da kendin aç, sonra tekrar dene.",
+    "Apple Devices yoksa Microsoft Store'dan kur (iTunes da olur)."
   ],
   "error.usbmuxd_unreachable.linux.title": "usbmuxd çalışmıyor",
   "error.usbmuxd_unreachable.linux.steps": [

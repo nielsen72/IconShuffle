@@ -3,6 +3,11 @@
 
   "action.apply": "应用",
   "action.cancel": "取消",
+  "apple.start": "启动Apple 设备",
+  "apple.starting": "正在启动Apple 设备…",
+  "apple.started": "“Apple 设备”正在启动，IconShuffle 稍后会再试一次。",
+  "apple.missing": "未安装“Apple 设备”。请从 Microsoft Store 安装。",
+  "apple.failed": "无法启动“Apple 设备”。请自行打开，然后再试一次。",
   "action.close": "关闭",
   "action.dismiss": "关闭",
   "action.done": "完成",
@@ -335,10 +340,10 @@
     "该服务由 macOS 自行运行：拔下 iPhone，重新连接，然后再试一次。",
     "如果仍然失败，请重新启动 Mac。"
   ],
-  "error.usbmuxd_unreachable.win32.title": "未安装 Apple 设备",
+  "error.usbmuxd_unreachable.win32.title": "无法连接“Apple 设备”",
   "error.usbmuxd_unreachable.win32.steps": [
-    "从 Microsoft Store 安装“Apple 设备”（iTunes 也可以）：它附带与 iPhone 通信的服务。",
-    "重新连接 iPhone，然后再试一次。"
+    "IconShuffle 要通过 USB 连接 iPhone，“Apple 设备”必须在运行。点按“启动Apple 设备”，或自行打开它，然后再试一次。",
+    "如果没有“Apple 设备”，请从 Microsoft Store 安装（iTunes 也可以）。"
   ],
   "error.usbmuxd_unreachable.linux.title": "usbmuxd 没有运行",
   "error.usbmuxd_unreachable.linux.steps": [

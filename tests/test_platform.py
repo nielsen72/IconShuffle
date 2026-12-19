@@ -183,7 +183,7 @@ def test_the_editor_names_this_os_usb_service():
     title = friendly(TransportError("x", code="usbmuxd_unreachable"))["title"]
     expected = {
         "darwin": "The iPhone connection service did not answer",
-        "win32": "Apple Devices is not installed",
+        "win32": "No connection to Apple Devices",
     }.get(sys.platform, "usbmuxd is not running")
 
     assert title == expected

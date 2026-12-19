@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Windows: when the editor cannot reach Apple Mobile Device Service, it offers **Start Apple Devices**. The Microsoft Store version of Apple Devices carries the service, which may only run while the app does; the button opens the app and reads the phone again until the service answers (up to about 20 seconds). The message no longer says that Apple Devices is not installed.
 - Windows: the taskbar and title bar icon is the same crisp drawing as the logo in the editor at every size up to 64 px. It used the glass logo from 48 px up, so with display scaling at 150 % the taskbar showed a blurry, glassy icon.
 - Editor: the App Library list can show every installed app. A filter over the list picks **All**, **On Home Screen** or **Only in library** (the default, as before). An app that is already placed shows where, such as "Page 2 · Social" or "Dock"; clicking that shows it on the phone.
 - Editor: selecting several apps is easier to see and to leave. While select mode is on, a blue bar above the phone shows how many are selected, with **Move…** and **Cancel (Esc)**, and the phone gets a blue ring. Esc still ends select mode.

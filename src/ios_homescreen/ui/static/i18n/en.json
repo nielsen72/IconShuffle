@@ -3,6 +3,11 @@
 
   "action.apply": "Apply",
   "action.cancel": "Cancel",
+  "apple.start": "Start Apple Devices",
+  "apple.starting": "Starting Apple Devices…",
+  "apple.started": "Apple Devices is starting. IconShuffle tries again in a moment.",
+  "apple.missing": "Apple Devices is not installed. Install it from the Microsoft Store.",
+  "apple.failed": "Apple Devices could not be started. Open it yourself and try again.",
   "action.close": "Close",
   "action.dismiss": "Dismiss",
   "action.done": "Done",
@@ -335,10 +340,10 @@
     "macOS runs it itself: unplug the iPhone, plug it in again and try again.",
     "If it keeps failing, restart the Mac."
   ],
-  "error.usbmuxd_unreachable.win32.title": "Apple Devices is not installed",
+  "error.usbmuxd_unreachable.win32.title": "No connection to Apple Devices",
   "error.usbmuxd_unreachable.win32.steps": [
-    "Install Apple Devices from the Microsoft Store (iTunes works too): it brings the service that talks to the iPhone.",
-    "Plug the iPhone in again, then try again."
+    "Apple Devices has to be running for IconShuffle to reach the iPhone over USB. Click Start Apple Devices, or open it yourself, and try again.",
+    "If you don't have Apple Devices, install it from the Microsoft Store (iTunes works too)."
   ],
   "error.usbmuxd_unreachable.linux.title": "usbmuxd is not running",
   "error.usbmuxd_unreachable.linux.steps": [

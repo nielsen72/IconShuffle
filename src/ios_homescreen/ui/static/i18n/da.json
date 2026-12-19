@@ -3,6 +3,11 @@
 
   "action.apply": "Anvend",
   "action.cancel": "Annuller",
+  "apple.start": "Start Apple Enheder",
+  "apple.starting": "Starter Apple Enheder …",
+  "apple.started": "Apple Enheder starter. IconShuffle prøver igen om lidt.",
+  "apple.missing": "Apple Enheder er ikke installeret. Installer den fra Microsoft Store.",
+  "apple.failed": "Apple Enheder kunne ikke startes. Åbn den selv, og prøv igen.",
   "action.close": "Luk",
   "action.dismiss": "Skjul",
   "action.done": "Færdig",
@@ -335,10 +340,10 @@
     "macOS styrer den selv: Tag iPhonen ud, sæt den i igen, og prøv igen.",
     "Genstart Mac-computeren, hvis det bliver ved med at fejle."
   ],
-  "error.usbmuxd_unreachable.win32.title": "Apple Devices er ikke installeret",
+  "error.usbmuxd_unreachable.win32.title": "Ingen forbindelse til Apple Enheder",
   "error.usbmuxd_unreachable.win32.steps": [
-    "Installer Apple Devices fra Microsoft Store (iTunes kan også bruges): Den indeholder tjenesten, der taler med iPhonen.",
-    "Tilslut iPhonen igen, og prøv igen."
+    "Apple Enheder skal køre, for at IconShuffle kan nå iPhonen over USB. Tryk på Start Apple Enheder, eller åbn den selv, og prøv igen.",
+    "Har du ikke Apple Enheder, så installer den fra Microsoft Store (iTunes kan også bruges)."
   ],
   "error.usbmuxd_unreachable.linux.title": "usbmuxd kører ikke",
   "error.usbmuxd_unreachable.linux.steps": [
