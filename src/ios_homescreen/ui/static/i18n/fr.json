@@ -50,6 +50,7 @@
   "library.add_title": "Ajouter à la page {page}",
   "library.add_label": "Ajouter {name} à la page {page}",
   "library.delete_label": "Supprimer {name}",
+  "library.resize_label": "Redimensionner la bibliothèque d'apps : faites glisser ou utilisez les flèches",
   "library.filter_label": "Afficher",
   "library.filter_library": "Seulement dans la bibliothèque",
   "library.filter_home": "Sur l'écran d'accueil",

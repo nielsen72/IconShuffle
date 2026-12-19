@@ -50,6 +50,7 @@
   "library.add_title": "Add to page {page}",
   "library.add_label": "Add {name} to page {page}",
   "library.delete_label": "Delete {name}",
+  "library.resize_label": "Resize the App Library: drag, or use the arrow keys",
   "library.filter_label": "Show",
   "library.filter_library": "Only in library",
   "library.filter_home": "On Home Screen",

@@ -50,6 +50,7 @@
   "library.add_title": "添加到第 {page} 页",
   "library.add_label": "将 {name} 添加到第 {page} 页",
   "library.delete_label": "删除 {name}",
+  "library.resize_label": "调整 App 资源库宽度：拖动或使用方向键",
   "library.filter_label": "显示",
   "library.filter_library": "仅在资源库中",
   "library.filter_home": "在主屏幕上",

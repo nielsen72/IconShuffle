@@ -35,6 +35,8 @@ initState({
   appleStarting: false,
   // The App Library list: "library" (not on the home screen), "home" or "all".
   libraryFilter: "library",
+  // The App Library's width in pixels, when the person dragged its edge; null is the default.
+  libraryWidth: null,
   icons: { available: new Set(), pending: false },
   wallpaper: null,
   flash: null,
@@ -411,6 +413,21 @@ export function askDelete(app) {
   setState({ dialog: { kind: "confirm-delete", app }, menu: null });
 }
 
+// A deleted app leaves the draft and its undo history, so no step can bring it back.
+function forgetApp(id) {
+  const drop = (draft) => ops.tidyFolders(ops.removeId(draft, id).draft);
+  const step = (entry) => ({ ...entry, draft: drop(entry.draft) });
+  const state = getState();
+  if (!state.draft) return;
+  setState({
+    draft: drop(state.draft),
+    past: state.past.map(step),
+    future: state.future.map(step),
+    selected: state.selected.filter((x) => x !== id),
+  });
+  scheduleCheck();
+}
+
 // Deletes the app and its data from the phone, at once and for good.
 export async function deleteApp(app) {
   setState({ dialog: null });
@@ -422,7 +439,10 @@ export async function deleteApp(app) {
     return;
   }
   const finished = await settle(job);
-  if (finished?.state === "done") toast(t("toast.deleted", { name: app.name }), { tone: "success" });
+  if (finished?.state === "done") {
+    forgetApp(app.id);
+    toast(t("toast.deleted", { name: app.name }), { tone: "success" });
+  }
   else if (finished?.error) setState({ dialog: { kind: "error", error: finished.error, closeOnly: true } });
 }
 

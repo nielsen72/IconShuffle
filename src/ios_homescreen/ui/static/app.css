@@ -205,7 +205,7 @@ svg {
 
 .workspace {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 340px;
+  grid-template-columns: clamp(240px, var(--lib-width, 300px), calc(100vw - 760px)) minmax(0, 1fr) 340px;
   min-height: 0;
 }
 
@@ -465,6 +465,43 @@ svg {
   padding: 24px 0 0;
 }
 
+/* The App Library's right edge: drag it to make the list wider or narrower. */
+.lib-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.lib-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2px;
+  width: 3px;
+  border-radius: 2px;
+}
+
+.lib-resize:hover::after,
+.lib-resize.is-active::after,
+.lib-resize:focus-visible::after {
+  background: var(--signal);
+}
+
+.lib-resize:focus-visible {
+  outline: none;
+}
+
+body:has(.lib-resize.is-active) {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .panel-head {
   display: flex;
   align-items: center;
@@ -680,8 +717,9 @@ svg {
 }
 
 .lib-where {
-  flex: none;
-  max-width: 55%;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
   height: 26px;
   padding: 0 9px;
   border: none;
@@ -2665,7 +2703,7 @@ body.is-dragging .lib-row:hover {
 
 @media (max-width: 1360px) {
   .workspace {
-    grid-template-columns: 270px minmax(0, 1fr) 310px;
+    grid-template-columns: clamp(240px, var(--lib-width, 270px), calc(100vw - 760px)) minmax(0, 1fr) 310px;
   }
 }
 
@@ -2687,6 +2725,10 @@ body.is-dragging .lib-row:hover {
 @media (max-width: 1120px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lib-resize {
+    display: none;
   }
 
   .narrow-only {

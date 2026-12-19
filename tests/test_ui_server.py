@@ -441,15 +441,32 @@ def test_deleting_an_app_takes_it_off_the_phone_and_leaves_the_layout(make_api):
     assert device.writes == []
 
 
-def test_only_library_apps_the_user_installed_can_be_deleted(make_api):
+def test_an_app_on_the_home_screen_can_be_deleted_and_its_icon_goes(make_api):
+    device = phone()
+    api = make_api(device)
+    api.read()
+    apps = {a["id"]: a for a in api.get("/api/state").json()["read"]["apps"]}
+    ident = next(
+        i for i in sorted(visible_apps(api.session.read["state"])) if apps[i]["type"] == "User"
+    )
+
+    assert api.post("/api/apps/delete", {"id": ident}).status_code == 202
+    assert api.wait()["state"] == "done"
+
+    assert device.uninstalled == [ident]
+    assert ident not in visible_apps(api.session.read["state"])
+    assert ident not in {a["id"] for a in api.get("/api/state").json()["read"]["apps"]}
+    assert device.writes == []
+
+
+def test_only_apps_the_user_installed_can_be_deleted(make_api):
     device = phone()
     device._installed["com.apple.builtin"] = {"name": "Built in", "type": "System"}
     api = make_api(device)
     assert api.post("/api/apps/delete", {"id": "x"}).status_code >= 400
     api.read()
-    shown = next(iter(visible_apps(api.session.read["state"])))
 
-    for ident in (shown, "com.apple.builtin", "not.installed", ""):
+    for ident in ("com.apple.builtin", "not.installed", ""):
         assert api.post("/api/apps/delete", {"id": ident}).status_code >= 400
     assert device.uninstalled == []
 

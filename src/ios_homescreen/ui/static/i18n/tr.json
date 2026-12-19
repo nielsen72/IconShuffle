@@ -50,6 +50,7 @@
   "library.add_title": "{page}. sayfaya ekle",
   "library.add_label": "{name} uygulamasını {page}. sayfaya ekle",
   "library.delete_label": "{name} uygulamasını sil",
+  "library.resize_label": "Uygulama Arşivi'nin genişliğini değiştir: sürükleyin veya ok tuşlarını kullanın",
   "library.filter_label": "Göster",
   "library.filter_library": "Yalnızca arşivde",
   "library.filter_home": "Ana ekranda",

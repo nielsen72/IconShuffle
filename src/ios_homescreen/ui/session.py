@@ -40,7 +40,6 @@ from ..state import (
     item_kind,
     iter_items,
     same_layout,
-    visible_apps,
 )
 from ..storage import find_backup, list_backups, save_pull
 from ..transport import Backend, Transport, TransportError
@@ -673,16 +672,14 @@ class Session:
             raise ShowcaseOnly("showcase mode never writes to the phone")
 
     def start_uninstall(self, ident: str) -> Job:
-        """Delete one app from the phone. Only apps a person installed, and only when they
-        are in the App Library: an app on the home screen is moved there first."""
+        """Delete one app from the phone. Only apps a person installed; one on the home
+        screen goes too, and the phone closes the gap it leaves."""
         self._refuse_in_showcase()
         if self.read is None:
             raise NoRead("read the phone first")
         meta = (self.read.get("apps", {}) or {}).get(ident)
         if not isinstance(meta, Mapping) or meta.get("type") != "User" or is_hidden_app(meta):
             raise ValueError("that app cannot be deleted from here")
-        if ident in visible_apps(self.read["state"]):
-            raise ValueError("move the app to the App Library first")
         name = str(meta.get("name", ident))
 
         async def work(job: Job) -> dict[str, Any]:

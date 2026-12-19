@@ -50,6 +50,7 @@
   "library.add_title": "Zu Seite {page} hinzufügen",
   "library.add_label": "{name} zu Seite {page} hinzufügen",
   "library.delete_label": "{name} löschen",
+  "library.resize_label": "Breite der App-Mediathek ändern: ziehen oder Pfeiltasten nutzen",
   "library.filter_label": "Anzeigen",
   "library.filter_library": "Nur in der Mediathek",
   "library.filter_home": "Auf dem Home-Bildschirm",

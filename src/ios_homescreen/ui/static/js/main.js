@@ -6,7 +6,7 @@ import * as actions from "./actions.js";
 import { ContextMenu, Dialogs, Toasts } from "./dialogs.js";
 import { html } from "./html.js";
 import { LANGUAGES, initialLanguage, language, setLanguage, t } from "./i18n.js";
-import { ChangesPanel, LibraryPanel } from "./panels.js";
+import { ChangesPanel, LibraryPanel, savedLibraryWidth } from "./panels.js";
 import { Phone } from "./phone.js";
 import { getState, setState, useStore } from "./store.js";
 
@@ -158,7 +158,7 @@ function App() {
   }, []);
   return html`<div class=${`app${state.drag ? " is-dragging" : ""}`}>
     <${TopBar} />
-    <main class="workspace">
+    <main class="workspace" style=${state.libraryWidth ? `--lib-width: ${state.libraryWidth}px` : null}>
       <${LibraryPanel} />
       <section class="center" aria-label=${t("phone.home_screen")}>
         <${Phone} />
@@ -172,5 +172,6 @@ function App() {
   </div>`;
 }
 
+setState({ libraryWidth: savedLibraryWidth() });
 await setLanguage(initialLanguage());
 render(html`<${App} />`, document.getElementById("app"));

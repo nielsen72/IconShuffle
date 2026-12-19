@@ -111,6 +111,22 @@ class FakeSpringBoard:
         if self.uninstall_error is not None:
             raise self.uninstall_error
         self._installed.pop(ident, None)
+        # Like the phone: the app's icon leaves the dock, the pages and its folder.
+        self._state = [self._without(section, ident) for section in self._state]
+
+    @classmethod
+    def _without(cls, items: list[Any], ident: str) -> list[Any]:
+        kept = []
+        for item in items:
+            if is_folder(item):
+                item = {
+                    **item,
+                    "iconLists": [cls._without(page, ident) for page in item.get("iconLists", [])],
+                }
+            elif item_kind(item) == "app" and item_id(item) == ident:
+                continue
+            kept.append(item)
+        return kept
 
     async def write_state(self, payload: Any) -> None:
         self.writes.append(deepcopy(payload))

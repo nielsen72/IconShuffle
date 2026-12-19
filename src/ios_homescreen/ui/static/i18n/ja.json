@@ -50,6 +50,7 @@
   "library.add_title": "{page}ページ目に追加",
   "library.add_label": "{name}を{page}ページ目に追加",
   "library.delete_label": "{name}を削除",
+  "library.resize_label": "Appライブラリの幅を変更：ドラッグするか矢印キーを使います",
   "library.filter_label": "表示",
   "library.filter_library": "ライブラリのみ",
   "library.filter_home": "ホーム画面上",
