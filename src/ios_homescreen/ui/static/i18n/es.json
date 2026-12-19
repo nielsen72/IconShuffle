@@ -41,7 +41,7 @@
   "library.hint_home": { "one": "1 app está en la pantalla de inicio. Haz clic en la etiqueta para ver dónde.", "many": "{count} apps están en la pantalla de inicio. Haz clic en una etiqueta para ver dónde.", "other": "{count} apps están en la pantalla de inicio. Haz clic en una etiqueta para ver dónde." },
   "library.hint_all": { "one": "1 app instalada en total.", "many": "{count} apps instaladas en total.", "other": "{count} apps instaladas en total." },
   "library.hint_empty": "Aquí aparecen las apps instaladas que no están en la pantalla de inicio.",
-  "library.search": "Buscar apps",
+  "library.search": "Buscar por nombre o tipo",
   "library.search_label": "Buscar en la Biblioteca de apps",
   "library.no_match": "Ninguna app coincide con “{query}”.",
   "library.all_shown": "Todas las apps instaladas están en la pantalla de inicio.",
@@ -467,5 +467,18 @@
   "event.rolling_back": "No se pudo comprobar la nueva distribución. Volviendo a la copia...",
   "event.rolled_back": "Copia escrita y comprobada. El dispositivo vuelve a tener su distribución anterior.",
   "event.rollback_failed": "CRÍTICO: tampoco se pudo comprobar la vuelta atrás. Copia guardada como {file}.",
-  "event.rereading": "Volviendo a leer la pantalla de inicio..."
+  "event.rereading": "Volviendo a leer la pantalla de inicio...",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "¿Obtener tipos de app del App Store?",
+  "appstore.ask_text": "IconShuffle puede buscar tus apps en el App Store y usar su categoría como tipo, para que puedas buscar, por ejemplo, Juegos o Finanzas. Solo se envían a Apple los identificadores de las apps, nunca nombres, disposiciones ni nada sobre ti o el teléfono. Cada app se busca una vez. Sin búsquedas, IconShuffle adivina el tipo por el nombre. Puedes cambiarlo al final de la Biblioteca de apps.",
+  "appstore.yes": "Sí, obtener tipos",
+  "appstore.no": "No, gracias",
+  "appstore.toggle": "Obtener tipos de app del App Store",
+  "appstore.toggle_title": "Solo envía identificadores de app a la búsqueda pública de Apple",
+  "appstore.progress": "Obteniendo tipos de app… {done} de {total}",
+  "appstore.starting": "Obteniendo tipos de app…",
+  "appstore.failed": "El App Store no respondió. Los tipos se adivinan hasta la próxima lectura.",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "adivinado"
 }

@@ -125,6 +125,8 @@ ne fait jamais confiance à une écriture qu'il ne peut pas vérifier :
   accord, que vous passiez par l'application, le terminal ou un agent.
 - **Reste sur votre ordinateur.** L'éditeur écoute uniquement sur 127.0.0.1 ; dispositions,
   icônes et sauvegardes ne quittent jamais votre machine. Pas de compte, pas de télémétrie.
+  Seule exception, si vous l'acceptez : l'éditeur demande à la recherche publique de l'App
+  Store le type de chaque app installée, en n'envoyant que son bundle id.
 
 Les détails sont dans [le fonctionnement du modèle de sécurité](docs/reference.md#how-the-safety-model-works).
 

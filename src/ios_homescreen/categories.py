@@ -352,14 +352,67 @@ def _declared(value: Any) -> str | None:
     return "games" if last.endswith("-games") else _DECLARED.get(last)
 
 
+# App Store genres (``primaryGenreId`` from the iTunes Lookup API, see appstore.py).
+# Lifestyle and Stickers say too little to pick a folder.
+_STORE_GENRES = {
+    6000: "work",  # Business
+    6001: "utilities",  # Weather
+    6002: "utilities",  # Utilities
+    6003: "travel",  # Travel
+    6004: "news",  # Sports
+    6005: "social",  # Social Networking
+    6006: "news",  # Reference
+    6007: "work",  # Productivity
+    6008: "photo",  # Photo & Video
+    6009: "news",  # News
+    6010: "travel",  # Navigation
+    6011: "entertainment",  # Music
+    6013: "health",  # Health & Fitness
+    6014: "games",  # Games
+    6015: "finance",  # Finance
+    6016: "entertainment",  # Entertainment
+    6017: "education",  # Education
+    6018: "news",  # Books
+    6020: "health",  # Medical
+    6021: "news",  # Magazines & Newspapers
+    6022: "shopping",  # Catalogs
+    6023: "food",  # Food & Drink
+    6024: "shopping",  # Shopping
+    6026: "utilities",  # Developer Tools
+    6027: "photo",  # Graphics & Design
+}
+
+
+def _store(value: Any) -> str | None:
+    return _STORE_GENRES.get(value) if isinstance(value, int) else None
+
+
+def classify(ident: str, meta: Mapping[str, Any]) -> tuple[str | None, str | None]:
+    """``(category, source)``: one of :data:`CATEGORIES` and ``"appstore"`` when the App
+    Store genre (``meta["store_genre"]``) decided it, else ``"guess"``; ``(None, None)``
+    when nothing says what the app is.
+
+    Apple's own apps and well-known names come first, since they are checked by hand;
+    then the App Store genre; then the category the app declares and words in its name.
+    """
+    if ident in _LEAVE_OUT:
+        return None, None
+    if ident in _APPLE:
+        return _APPLE[ident], "guess"
+    plain = _plain(str(meta.get("name", "")))
+    known = _by_name(plain)
+    if known:
+        return known, "guess"
+    store = _store(meta.get("store_genre"))
+    if store:
+        return store, "appstore"
+    guess = _declared(meta.get("category")) or _by_words(plain)
+    return (guess, "guess") if guess else (None, None)
+
+
 def categorize(ident: str, meta: Mapping[str, Any]) -> str | None:
     """One of :data:`CATEGORIES`, or ``None`` when nothing says what the app is."""
-    if ident in _LEAVE_OUT:
-        return None
-    if ident in _APPLE:
-        return _APPLE[ident]
-    plain = _plain(str(meta.get("name", "")))
-    return _by_name(plain) or _declared(meta.get("category")) or _by_words(plain)
+    return classify(ident, meta)[0]
 
 
 def _items(page: Any) -> list[Any]:

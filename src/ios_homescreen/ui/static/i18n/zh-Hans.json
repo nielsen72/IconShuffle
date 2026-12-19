@@ -41,7 +41,7 @@
   "library.hint_home": { "other": "主屏幕上有 {count} 个 App。点按标签即可查看它们的位置。" },
   "library.hint_all": { "other": "共有 {count} 个已安装的 App。" },
   "library.hint_empty": "已安装但不在主屏幕上的 App 会显示在这里。",
-  "library.search": "搜索 App",
+  "library.search": "按名称或类型搜索",
   "library.search_label": "搜索 App资源库",
   "library.no_match": "没有与“{query}”匹配的 App。",
   "library.all_shown": "所有已安装的 App 都在主屏幕上。",
@@ -467,5 +467,18 @@
   "event.rolling_back": "无法校验新布局。正在回滚到备份…",
   "event.rolled_back": "回滚已写入并校验。设备已恢复到之前的布局。",
   "event.rollback_failed": "严重：回滚同样无法校验。备份已保存为 {file}。",
-  "event.rereading": "正在重新读取主屏幕…"
+  "event.rereading": "正在重新读取主屏幕…",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "从 App Store 获取 App 类型？",
+  "appstore.ask_text": "IconShuffle 可以在 App Store 中查询你的 App，并把其类别用作类型，这样你就能搜索“游戏”或“财务”等。只会向 Apple 发送 App 的 ID，绝不发送名称、布局或任何关于你或手机的信息。每个 App 只查询一次。不查询时，IconShuffle 会根据名称猜测类型。你可以在 App 资源库底部更改此设置。",
+  "appstore.yes": "好，获取类型",
+  "appstore.no": "不用了",
+  "appstore.toggle": "从 App Store 获取 App 类型",
+  "appstore.toggle_title": "只向 Apple 的公开查询发送 App ID",
+  "appstore.progress": "正在获取 App 类型… {done}/{total}",
+  "appstore.starting": "正在获取 App 类型…",
+  "appstore.failed": "App Store 没有响应。在下次读取前类型为猜测。",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "猜测"
 }

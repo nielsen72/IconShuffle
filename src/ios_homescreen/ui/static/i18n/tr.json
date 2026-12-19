@@ -41,7 +41,7 @@
   "library.hint_home": { "one": "1 uygulama ana ekranda. Nerede olduğunu görmek için etikete tıkla.", "other": "{count} uygulama ana ekranda. Nerede olduğunu görmek için bir etikete tıkla." },
   "library.hint_all": { "one": "Toplam 1 kurulu uygulama.", "other": "Toplam {count} kurulu uygulama." },
   "library.hint_empty": "Kurulu olup ana ekranda olmayan uygulamalar burada görünür.",
-  "library.search": "Uygulama ara",
+  "library.search": "Ada veya türe göre ara",
   "library.search_label": "Uygulama Arşivi'nde ara",
   "library.no_match": "“{query}” ile eşleşen uygulama yok.",
   "library.all_shown": "Kurulu bütün uygulamalar ana ekranda.",
@@ -467,5 +467,18 @@
   "event.rolling_back": "Yeni düzen doğrulanamadı. Yedeğe geri dönülüyor...",
   "event.rolled_back": "Yedek geri yazıldı ve doğrulandı. Cihaz önceki düzenine döndü.",
   "event.rollback_failed": "KRİTİK: geri dönüş de doğrulanamadı. Yedek {file} adıyla duruyor.",
-  "event.rereading": "Ana ekran yeniden okunuyor..."
+  "event.rereading": "Ana ekran yeniden okunuyor...",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "Uygulama türleri App Store'dan alınsın mı?",
+  "appstore.ask_text": "IconShuffle uygulamalarını App Store'da arayıp kategorilerini tür olarak kullanabilir; böylece örneğin Oyunlar veya Finans diye arayabilirsin. Apple'a yalnızca uygulama kimlikleri gönderilir; adlar, düzen ya da sen veya telefon hakkında başka hiçbir şey gönderilmez. Her uygulama bir kez aranır. Arama olmadan IconShuffle türü addan tahmin eder. Bunu App Arşivi'nin altından değiştirebilirsin.",
+  "appstore.yes": "Evet, türleri al",
+  "appstore.no": "Hayır, teşekkürler",
+  "appstore.toggle": "Uygulama türlerini App Store'dan al",
+  "appstore.toggle_title": "Apple'ın herkese açık aramasına yalnızca uygulama kimliklerini gönderir",
+  "appstore.progress": "Uygulama türleri alınıyor… {done}/{total}",
+  "appstore.starting": "Uygulama türleri alınıyor…",
+  "appstore.failed": "App Store yanıt vermedi. Türler bir sonraki okumaya kadar tahmin ediliyor.",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "tahmin"
 }

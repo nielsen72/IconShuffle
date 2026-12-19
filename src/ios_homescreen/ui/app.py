@@ -286,6 +286,16 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         ident = request.path_params["ident"]
         return image(request, session.icon(ident) if _ICON_ID.match(ident) else None)
 
+    async def appstore(request: Request) -> Response:
+        try:
+            data = await _body(request)
+            enabled = data.get("enabled")
+            if not isinstance(enabled, bool):
+                raise ValueError("enabled must be true or false")
+            return JSONResponse({"appstore": session.set_store(enabled, data.get("country"))})
+        except Exception as exc:
+            return _handle(exc)
+
     async def start_apple_devices(request: Request) -> Response:
         try:
             await asyncio.to_thread(apple_devices.start)
@@ -314,6 +324,7 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         Route("/api/apply", apply, methods=["POST"]),
         Route("/api/apps/delete", delete, methods=["POST"]),
         Route("/api/apple-devices/start", start_apple_devices, methods=["POST"]),
+        Route("/api/appstore", appstore, methods=["POST"]),
         Route("/api/job", job, methods=["GET"]),
         Route("/api/job/events", job_events, methods=["GET"]),
         Route("/api/backups", backups, methods=["GET"]),

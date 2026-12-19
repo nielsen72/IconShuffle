@@ -41,7 +41,7 @@
   "library.hint_home": { "one": "1 App ist auf dem Home-Bildschirm. Klick auf das Etikett, um zu sehen, wo sie liegt.", "other": "{count} Apps sind auf dem Home-Bildschirm. Klick auf das Etikett, um zu sehen, wo sie liegen." },
   "library.hint_all": { "one": "1 installierte App insgesamt.", "other": "{count} installierte Apps insgesamt." },
   "library.hint_empty": "Hier erscheinen installierte Apps, die nicht auf dem Home-Bildschirm sind.",
-  "library.search": "Apps suchen",
+  "library.search": "Nach Name oder Typ suchen",
   "library.search_label": "In der App-Mediathek suchen",
   "library.no_match": "Keine App passt zu „{query}“.",
   "library.all_shown": "Alle installierten Apps sind auf dem Home-Bildschirm.",
@@ -467,5 +467,18 @@
   "event.rolling_back": "Das neue Layout konnte nicht geprüft werden. Das Backup wird zurückgeschrieben ...",
   "event.rolled_back": "Backup zurückgeschrieben und geprüft. Das Gerät hat wieder sein vorheriges Layout.",
   "event.rollback_failed": "KRITISCH: Auch das Zurücksetzen konnte nicht geprüft werden. Das Backup liegt unter {file}.",
-  "event.rereading": "Home-Bildschirm wird erneut gelesen ..."
+  "event.rereading": "Home-Bildschirm wird erneut gelesen ...",
+
+  "appstore.label": "App Store",
+  "appstore.ask_title": "App-Typen aus dem App Store holen?",
+  "appstore.ask_text": "IconShuffle kann deine Apps im App Store nachschlagen und ihre Kategorie als Typ verwenden, damit du z. B. nach Spiele oder Finanzen suchen kannst. Nur App-IDs werden an Apple gesendet, nie Namen, Layouts oder sonst etwas über dich oder das Telefon. Jede App wird einmal nachgeschlagen. Ohne Nachschlagen errät IconShuffle den Typ aus dem Namen. Du kannst das unten in der App-Mediathek ändern.",
+  "appstore.yes": "Ja, Typen holen",
+  "appstore.no": "Nein danke",
+  "appstore.toggle": "App-Typen aus dem App Store holen",
+  "appstore.toggle_title": "Sendet nur App-IDs an Apples öffentliche Suche",
+  "appstore.progress": "Hole App-Typen… {done} von {total}",
+  "appstore.starting": "Hole App-Typen…",
+  "appstore.failed": "Der App Store hat nicht geantwortet. Typen werden bis zum nächsten Lesen geraten.",
+  "appstore.source_store": "App Store",
+  "appstore.source_guess": "geraten"
 }
