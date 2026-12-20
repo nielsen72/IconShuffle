@@ -276,6 +276,9 @@
   "menu.remove_widget": "移除小组件…",
   "menu.why_webclip": "为什么无法移除这个 Web快捷方式？",
   "menu.why_webapp": "为什么无法移除这个 Web App？",
+  "menu.add_to_page": "添加到第 {page} 页",
+  "menu.add_to_dock": "添加到程序坞",
+  "menu.delete": "从 iPhone 删除…",
 
   "folder.new_name": "新建文件夹",
 

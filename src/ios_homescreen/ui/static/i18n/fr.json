@@ -276,6 +276,9 @@
   "menu.remove_widget": "Supprimer le widget…",
   "menu.why_webclip": "Pourquoi ne puis-je pas supprimer ce signet web ?",
   "menu.why_webapp": "Pourquoi ne puis-je pas supprimer cette app web ?",
+  "menu.add_to_page": "Ajouter à la page {page}",
+  "menu.add_to_dock": "Ajouter au Dock",
+  "menu.delete": "Supprimer de l’iPhone…",
 
   "folder.new_name": "Nouveau dossier",
 

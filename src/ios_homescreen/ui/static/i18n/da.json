@@ -276,6 +276,9 @@
   "menu.remove_widget": "Fjern widget...",
   "menu.why_webclip": "Hvorfor kan jeg ikke fjerne dette webklip?",
   "menu.why_webapp": "Hvorfor kan jeg ikke fjerne denne webapp?",
+  "menu.add_to_page": "Føj til side {page}",
+  "menu.add_to_dock": "Føj til Dock",
+  "menu.delete": "Slet fra iPhone…",
 
   "folder.new_name": "Ny mappe",
 

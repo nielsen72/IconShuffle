@@ -582,6 +582,7 @@ body:has(.lib-resize.is-active) {
 }
 
 .lib-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -635,8 +636,44 @@ body:has(.lib-resize.is-active) {
   text-overflow: ellipsis;
 }
 
+/* Under the name: where the app is on the phone, and its type. */
+.lib-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The row's buttons lie over its right end while the pointer or the focus is on it,
+   so the name keeps the whole width the rest of the time. */
+.lib-actions {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+  border-radius: 8px;
+  background: var(--hover);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lib-row:hover .lib-actions,
+.lib-row:focus-within .lib-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lib-row.is-selected .lib-actions {
+  background: color-mix(in srgb, rgb(37, 99, 235) 16%, var(--sheet));
+}
+
 /* The app's type under its name, and where it comes from. */
 .lib-kind {
+  min-width: 0;
   font-size: var(--t-small);
   color: var(--pencil);
   overflow-wrap: anywhere;
@@ -707,11 +744,8 @@ body:has(.lib-resize.is-active) {
   color: #fff;
 }
 
-/* An app that is already on the home screen: no drag, a badge that shows where. */
-.lib-row.is-placed {
-  cursor: default;
-}
-
+/* An app that is already on the home screen: a badge that shows where. It drags,
+   selects and opens its menu like any other row. */
 .lib-row.is-placed .lib-icon {
   opacity: 0.75;
 }
@@ -719,9 +753,9 @@ body:has(.lib-resize.is-active) {
 .lib-where {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 50%;
-  height: 26px;
-  padding: 0 9px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 8px;
   border: none;
   border-radius: 13px;
   background: var(--hover);
@@ -748,17 +782,11 @@ body:has(.lib-resize.is-active) {
   display: grid;
   place-items: center;
   cursor: pointer;
-  opacity: 0;
 }
 
 .lib-add svg {
   width: 16px;
   height: 16px;
-}
-
-.lib-row:hover .lib-add,
-.lib-add:focus-visible {
-  opacity: 1;
 }
 
 .lib-add:hover {
@@ -769,17 +797,20 @@ body:has(.lib-resize.is-active) {
   color: var(--brick);
 }
 
+.lib-more svg {
+  fill: currentColor;
+  stroke: none;
+}
+
 .lib-add:disabled {
   cursor: default;
   color: var(--pencil);
 }
 
 .grip {
-  opacity: 0;
-}
-
-.lib-row:hover .grip {
-  opacity: 1;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
 }
 
 .grip svg {

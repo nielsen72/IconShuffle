@@ -276,6 +276,9 @@
   "menu.remove_widget": "Quitar widget...",
   "menu.why_webclip": "¿Por qué no puedo quitar este clip web?",
   "menu.why_webapp": "¿Por qué no puedo quitar esta app web?",
+  "menu.add_to_page": "Añadir a la página {page}",
+  "menu.add_to_dock": "Añadir al Dock",
+  "menu.delete": "Eliminar del iPhone…",
 
   "folder.new_name": "Carpeta nueva",
 

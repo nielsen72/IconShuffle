@@ -276,6 +276,9 @@
   "menu.remove_widget": "Widget'ı kaldır...",
   "menu.why_webclip": "Bu web kısayolu neden kaldırılamıyor?",
   "menu.why_webapp": "Bu web uygulaması neden kaldırılamıyor?",
+  "menu.add_to_page": "{page}. sayfaya ekle",
+  "menu.add_to_dock": "Dock'a ekle",
+  "menu.delete": "iPhone'dan sil…",
 
   "folder.new_name": "Yeni Klasör",
 
