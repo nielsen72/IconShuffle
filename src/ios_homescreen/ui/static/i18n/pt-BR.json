@@ -276,6 +276,9 @@
   "menu.remove_widget": "Remover widget...",
   "menu.why_webclip": "Por que não consigo remover este clipe da web?",
   "menu.why_webapp": "Por que não consigo remover este app web?",
+  "menu.add_to_page": "Adicionar à página {page}",
+  "menu.add_to_dock": "Adicionar ao Dock",
+  "menu.delete": "Apagar do iPhone…",
 
   "folder.new_name": "Nova Pasta",
 

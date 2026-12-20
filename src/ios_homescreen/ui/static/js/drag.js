@@ -58,7 +58,9 @@ function cancelAll() {
   timers.clear();
 }
 
-// source: { item, from, fromLibrary, el (visual to copy), w, h (logical size) }
+// source: { item, from, fromLibrary, fromList, el (visual to copy), w, h (logical size) }
+// fromList: the press began on a row of the App Library, so letting go over the list
+// again changes nothing, even for an app that is on the home screen.
 export function startPress(event, source) {
   if (event.button !== 0 || drag || getState().job?.state === "running") return;
   const { pointerId, clientX: startX, clientY: startY } = event;
@@ -96,8 +98,10 @@ function phoneScale() {
 function begin(source, startX, startY) {
   const scale = phoneScale();
   const rect = source.el.getBoundingClientRect();
-  const offsetX = source.fromLibrary ? (L.ICON * scale) / 2 : startX - rect.left;
-  const offsetY = source.fromLibrary ? (L.ICON * scale) / 2 : startY - rect.top;
+  // From the list the icon is small, so the pointer holds the copy by its middle.
+  const centred = source.fromLibrary || source.fromList;
+  const offsetX = centred ? (L.ICON * scale) / 2 : startX - rect.left;
+  const offsetY = centred ? (L.ICON * scale) / 2 : startY - rect.top;
   const ghost = document.createElement("div");
   ghost.className = "drag-ghost";
   ghost.style.width = `${source.w * scale}px`;
@@ -132,6 +136,7 @@ function begin(source, startX, startY) {
     from: source.from,
     // Nothing to send to the App Library when everything comes from there.
     fromLibrary: !items.some((item) => locate(state.draft, item.id)),
+    fromList: Boolean(source.fromList),
     offsetX,
     offsetY,
     ghost,
@@ -143,7 +148,7 @@ function begin(source, startX, startY) {
     mergeCandidate: null,
   };
   setState({
-    drag: { item: source.item, items, from: source.from, fromLibrary: drag.fromLibrary, target: null },
+    drag: { item: source.item, items, from: source.from, fromLibrary: drag.fromLibrary, fromList: drag.fromList, target: null },
     menu: null,
     drawer: null,
   });
@@ -218,7 +223,7 @@ function evaluate() {
 }
 
 function libraryTarget() {
-  if (drag.fromLibrary) return null;
+  if (drag.fromLibrary || drag.fromList) return null;
   const item = drag.items.find((x) => STUCK.has(x.type)) || drag.item;
   if (drag.items.some((x) => x.type === "folder")) return { zone: "library", invalid: { code: "folder_to_library" } };
   if (STUCK.has(item.type)) {

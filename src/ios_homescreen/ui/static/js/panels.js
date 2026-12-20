@@ -90,25 +90,6 @@ function StoreFooter({ store }) {
   </div>`;
 }
 
-function PlacedRow({ app }) {
-  return html`<li class="lib-row is-placed">
-    <div class="lib-icon"><${Icon} id=${app.id} name=${app.name} /></div>
-    <div class="lib-text">
-      <span class="lib-name">${app.name}</span>
-      <${KindNote} app=${app} />
-    </div>
-    <button
-      class="lib-where"
-      title=${t("library.show_title")}
-      aria-label=${t("library.show_label", { name: app.name, where: app.where })}
-      onClick=${() => actions.reveal(app.id)}
-    >
-      ${app.where}
-    </button>
-    <${DeleteButton} app=${app} />
-  </li>`;
-}
-
 // Only apps a person installed can be deleted, wherever they are; the phone closes the
 // gap an app on the home screen leaves.
 function DeleteButton({ app }) {
@@ -135,35 +116,73 @@ function FilterChips({ value }) {
   </div>`;
 }
 
-function LibraryRow({ app }) {
+// One row for every installed app, on the home screen or not: the same menu, selection
+// and drag as on the phone. An app on the home screen moves from where it is.
+function AppRow({ app }) {
   const icon = useRef(null);
-  const item = libraryItem(app);
   const state = getState();
+  const found = app.where ? locate(state.draft, app.id) : null;
+  const item = found ? found.item : libraryItem(app);
+  const from = found ? { c: found.c, i: found.i } : null;
   const selected = state.selected.includes(app.id);
   const page = state.page + 1;
+  const openMenu = (x, y) => setState({ menu: { x, y, item, fromLibrary: true } });
   return html`<li
-    class=${`lib-row${selected ? " is-selected" : ""}`}
+    class=${`lib-row${app.where ? " is-placed" : ""}${selected ? " is-selected" : ""}`}
     onClick=${(event) => {
       if (event.target.closest("button")) return;
       if (state.selecting || event.ctrlKey || event.metaKey) actions.toggleSelected(item);
     }}
     onPointerDown=${(event) => {
       if (event.target.closest("button")) return;
-      startPress(event, { item, from: null, fromLibrary: true, el: icon.current, w: ICON, h: ICON });
+      startPress(event, { item, from, fromList: true, el: icon.current, w: ICON, h: ICON });
+    }}
+    onContextMenu=${(event) => {
+      event.preventDefault();
+      openMenu(event.clientX, event.clientY);
     }}
   >
     <div class="lib-icon" ref=${icon}><${Icon} id=${app.id} name=${app.name} /></div>
     <div class="lib-text">
       <span class="lib-name">${app.name}</span>
-      ${app.leaving ? html`<span class="lib-note">${t("library.leaving")}</span>` : html`<${KindNote} app=${app} />`}
+      <span class="lib-sub">
+        ${app.where
+          ? html`<button
+              class="lib-where"
+              title=${t("library.show_title")}
+              aria-label=${t("library.show_label", { name: app.name, where: app.where })}
+              onClick=${() => actions.reveal(app.id)}
+            >
+              ${app.where}
+            </button>`
+          : null}
+        ${app.leaving ? html`<span class="lib-note">${t("library.leaving")}</span>` : html`<${KindNote} app=${app} />`}
+      </span>
     </div>
-    <${DeleteButton} app=${app} />
-    <button class="lib-add" title=${t("library.add_title", { page })} aria-label=${t("library.add_label", { name: app.name, page })} onClick=${() => actions.addFromLibrary(app)}>
-      <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
-    </button>
-    <span class="grip" aria-hidden="true">
-      <svg viewBox="0 0 10 16"><circle cx="3" cy="3" r="1.3" /><circle cx="7" cy="3" r="1.3" /><circle cx="3" cy="8" r="1.3" /><circle cx="7" cy="8" r="1.3" /><circle cx="3" cy="13" r="1.3" /><circle cx="7" cy="13" r="1.3" /></svg>
-    </span>
+    <div class="lib-actions">
+      <${DeleteButton} app=${app} />
+      ${app.where
+        ? null
+        : html`<button class="lib-add" title=${t("library.add_title", { page })} aria-label=${t("library.add_label", { name: app.name, page })} onClick=${() => actions.addFromLibrary(app)}>
+            <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
+          </button>`}
+      <button
+        class="lib-add lib-more"
+        title=${t("phone.options", { name: app.name })}
+        aria-label=${t("phone.options", { name: app.name })}
+        aria-haspopup="menu"
+        onClick=${(event) => {
+          event.stopPropagation();
+          const rect = event.currentTarget.getBoundingClientRect();
+          openMenu(rect.left, rect.bottom + 4);
+        }}
+      >
+        <svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="12.5" cy="8" r="1.3" /></svg>
+      </button>
+      <span class="grip" aria-hidden="true">
+        <svg viewBox="0 0 10 16"><circle cx="3" cy="3" r="1.3" /><circle cx="7" cy="3" r="1.3" /><circle cx="3" cy="8" r="1.3" /><circle cx="7" cy="8" r="1.3" /><circle cx="3" cy="13" r="1.3" /><circle cx="7" cy="13" r="1.3" /></svg>
+      </span>
+    </div>
   </li>`;
 }
 
@@ -258,7 +277,7 @@ export function LibraryPanel() {
     : listed;
   const drag = state.drag;
   const target = drag?.target;
-  const dropping = drag && !drag.fromLibrary;
+  const dropping = drag && !drag.fromLibrary && !drag.fromList;
   const over = target?.zone === "library";
   const panel = useRef(null);
   return html`<aside
@@ -286,9 +305,7 @@ export function LibraryPanel() {
     </label>
     ${state.draft ? html`<${FilterChips} value=${filter} />` : null}
     <ul class="lib-list">
-      ${shown.map((app) =>
-        app.where ? html`<${PlacedRow} key=${app.id} app=${app} />` : html`<${LibraryRow} key=${app.id} app=${app} />`,
-      )}
+      ${shown.map((app) => html`<${AppRow} key=${app.id} app=${app} />`)}
     </ul>
     ${state.draft && !shown.length
       ? html`<div class="empty">

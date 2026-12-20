@@ -321,11 +321,51 @@ export function Dialogs() {
 
 // ------------------------------------------------------------------ context menu
 
-function menuEntries(item) {
+// The App Library and the phone open the same menu for an app. Only apps a person
+// installed can be deleted, and that comes last, apart, because it cannot be undone.
+function deleteEntry(item) {
+  const state = getState();
+  const app = item.type === "app" && state.apps.find((x) => x.id === item.id);
+  if (!app || app.type !== "User" || state.server?.showcase) return [];
+  return [
+    { separator: true },
+    { label: t("menu.delete"), danger: true, disabled: state.job?.state === "running", run: () => actions.askDelete(app) },
+  ];
+}
+
+// Folders on the phone that one more app can join.
+function folderEntries(draft, items) {
+  return [...draft.dock, ...draft.pages.flat()]
+    .filter((x) => x.type === "folder" && x.pages.flat().length)
+    .map((folder) => ({ label: t("menu.to_folder", { name: folder.name }), run: () => actions.manyIntoFolder(items, folder) }));
+}
+
+// An app that is only in the App Library: put it on a page, in the dock or in a folder.
+function libraryEntries(item) {
+  const { draft } = getState();
+  const add = (label, c) => {
+    const blocked = blockReason(draft, item, c);
+    return {
+      label: blocked ? t(blocked.code === "dock_full" ? "menu.full" : "menu.no_room", { label }) : label,
+      disabled: Boolean(blocked),
+      run: () => actions.moveTo(item, c),
+    };
+  };
+  const entries = draft.pages.map((_, p) => add(t("menu.add_to_page", { page: p + 1 }), { s: "page", p }));
+  entries.push(add(t("menu.add_to_dock"), { s: "dock" }));
+  if (FOLDABLE.has(item.type)) {
+    entries.push({ separator: true });
+    entries.push({ label: t("menu.new_folder"), run: () => actions.manyIntoNewFolder([item]) });
+    entries.push(...folderEntries(draft, [item]));
+  }
+  return [...entries, ...deleteEntry(item)];
+}
+
+function menuEntries(item, fromLibrary = false) {
   const state = getState();
   const draft = state.draft;
   const where = locate(draft, item.id);
-  if (!where) return [];
+  if (!where) return libraryEntries(item);
   const entries = [];
   const inFolder = where.c.s === "folder";
   if (item.type === "folder") {
@@ -352,15 +392,17 @@ function menuEntries(item) {
   });
   if (!inFolder && item.type !== "folder" && item.type !== "widget") {
     entries.push({ label: t("menu.new_folder"), run: () => actions.intoNewFolder(item) });
+    entries.push(...folderEntries(base, [item]));
   }
   entries.push({ separator: true });
+  if (fromLibrary) entries.push({ label: t("library.show_title"), run: () => actions.reveal(item.id) });
   if (item.type === "app") entries.push({ label: t("menu.to_library"), run: () => actions.sendAway(item) });
   if (item.type === "folder") entries.push({ label: t("menu.folder_to_library"), run: () => actions.sendAway(item) });
   if (REMOVABLE.has(item.type)) entries.push({ label: t("menu.remove_widget"), danger: true, run: () => actions.sendAway(item) });
   if (STUCK.has(item.type)) {
     entries.push({ label: t(item.type === "webapp" ? "menu.why_webapp" : "menu.why_webclip"), run: () => actions.sendAway(item) });
   }
-  return entries;
+  return [...entries, ...deleteEntry(item)];
 }
 
 function manyEntries(items) {
@@ -426,7 +468,7 @@ export function ContextMenu() {
   const picked = menu.many || state.selected.includes(menu.item.id) ? actions.selectedItems() : [];
   const many = menu.many || picked.length > 1;
   if (many && !picked.length) return null;
-  const entries = many ? manyEntries(picked) : menuEntries(menu.item);
+  const entries = many ? manyEntries(picked) : menuEntries(menu.item, menu.fromLibrary);
   const style = { left: `${(position || menu).x}px`, top: `${(position || menu).y}px`, visibility: position ? "visible" : "hidden" };
   return html`<div class="menu" role="menu" ref=${box} style=${style}>
     <div class="menu-title">${many ? t("select.count", { count: picked.length }) : menu.item.name}</div>
