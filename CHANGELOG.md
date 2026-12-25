@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-25
 
 - An app whose only icon on the home screen is an extra one (a second icon, with an id of its own) no longer shows as "only in the App Library". Adding it from there gave it two icons on the phone. The editor, `pull`, `apps` and the MCP server now all count it as on the home screen.
 - Editor: duplicate icons are easy to see. An extra icon shows the app's real icon and name, with a badge when the app has another icon too, and the App Library list says how many icons the app has. The explanation of why an extra icon cannot be removed from the computer now says how to remove it on the iPhone.
