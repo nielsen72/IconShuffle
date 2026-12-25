@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "Afficher sur le téléphone",
   "library.show_label": "Afficher {name} sur le téléphone : {where}",
+  "library.icons": { "one": "1 icône", "other": "{count} icônes" },
+  "library.icons_title": "Cette app a plusieurs icônes sur l'écran d'accueil",
   "library.none_home": "Aucune app sur l'écran d'accueil.",
 
   "status.usb": "Connecté en USB.",
@@ -99,6 +101,8 @@
   "badge.offloaded": "Déchargée : l'app n'est pas sur le téléphone, seule son icône y est",
   "badge.webclip": "Signet web",
   "badge.webapp": "App web",
+  "badge.extra_icon": "Icône supplémentaire : {name} figure plusieurs fois sur l'écran d'accueil",
+  "item.extra_icon": "{name} (icône supplémentaire)",
 
   "widget.small": "Petit widget",
   "widget.medium": "Widget moyen",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name} correspond à plusieurs apps ; la disposition doit utiliser l'identifiant de bundle.",
   "issue.not_removable.webclip": "{name} ne peut pas être supprimé d'ici : l'iPhone remet les signets web. Supprimez-le sur l'iPhone (maintenez le doigt dessus, puis « Supprimer le signet »), puis relisez l'iPhone.",
   "issue.not_removable.webapp": "{name} ne peut pas être supprimée d'ici : l'iPhone remet les apps web. Supprimez-la sur l'iPhone (maintenez le doigt dessus, puis supprimez-la), puis relisez l'iPhone.",
+  "issue.not_removable.extra_icon": "{name} ne peut pas être supprimée d'ici : l'iPhone remet les icônes supplémentaires. Sur l'iPhone, maintenez le doigt sur l'icône, choisissez Supprimer l'app, puis Supprimer de l'écran d'accueil. Relisez ensuite l'iPhone.",
   "issue.removal_not_allowed": "La suppression de {names} demande votre confirmation.",
   "issue.invalid_toml": "Le fichier n'est pas un TOML valide : {detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "Supprimer le widget…",
   "menu.why_webclip": "Pourquoi ne puis-je pas supprimer ce signet web ?",
   "menu.why_webapp": "Pourquoi ne puis-je pas supprimer cette app web ?",
+  "menu.why_extra_icon": "Pourquoi ne puis-je pas supprimer cette icône supplémentaire ?",
   "menu.add_to_page": "Ajouter à la page {page}",
   "menu.add_to_dock": "Ajouter au Dock",
   "menu.delete": "Supprimer de l’iPhone…",

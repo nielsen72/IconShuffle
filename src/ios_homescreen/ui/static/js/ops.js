@@ -247,16 +247,23 @@ export function removeAll(draft, items) {
   return items.reduce((next, item) => removeId(next, item.id).draft, draft);
 }
 
-// Ids of apps that are on the home screen (folders included).
-export function shownApps(draft) {
-  const ids = new Set();
-  const visit = (item) => {
-    if (item.type === "folder") item.pages.flat().forEach(visit);
-    else if (item.type === "app") ids.add(item.id);
-  };
-  draft.dock.forEach(visit);
-  draft.pages.flat().forEach(visit);
-  return ids;
+// The installed app an icon opens: the app itself, or the one an extra icon belongs to.
+export function appOf(item) {
+  if (item.type === "app") return item.id;
+  return item.extra_of ? item.app : null;
+}
+
+// Ids of the icons of each app on the home screen (folders included), the app's own icon
+// first: { app id: [item id] }. An extra icon has an id of its own.
+export function appIcons(draft) {
+  const icons = new Map();
+  for (const item of allItems(draft)) {
+    const app = appOf(item);
+    if (!app) continue;
+    const ids = icons.get(app) || [];
+    icons.set(app, item.id === app ? [item.id, ...ids] : [...ids, item.id]);
+  }
+  return icons;
 }
 
 // Everything that is not a folder, folders included, flattened.

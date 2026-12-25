@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-25
 
+- An app whose only icon on the home screen is an extra one (a second icon, with an id of its own) no longer shows as "only in the App Library". Adding it from there gave it two icons on the phone. The editor, `pull`, `apps` and the MCP server now all count it as on the home screen.
+- Editor: duplicate icons are easy to see. An extra icon shows the app's real icon and name, with a badge when the app has another icon too, and the App Library list says how many icons the app has. The explanation of why an extra icon cannot be removed from the computer now says how to remove it on the iPhone.
 - Editor: the App Library list and the phone offer the same things for an app. Every row in the list has a **⋯** button (or right-click) that opens the same menu as the app on the phone: move to a page or the dock, into a new or an existing folder, to the App Library, **Show on the phone**, and **Delete from iPhone…** last, in red, with the same confirmation as before. Apps only in the library get **Add to page N** and **Add to the dock**. The phone's menu now also has **Delete from iPhone…** and lists existing folders. Select mode and drag work on every row, also apps already on the home screen, and the selection is shared with the phone; letting go of a drag over the list again changes nothing. The row's buttons show over its right end on hover or focus, so names have more room, and where an app is ("Page 2") is shown under its name.
 - Editor: apps you installed can be deleted from the App Library list wherever they are, also when they are on the home screen (the rows that show "Page 1 · Finance" or "Dock"). Before, those rows had no delete button and the app had to go to the App Library and be applied first. The phone closes the gap the icon leaves; edits you have not applied yet are kept, and the app leaves them and the undo history.
 - Editor: the App Library panel can be made wider or narrower by dragging its right edge (or focusing the edge and using the arrow keys); a double click goes back to the default width. The editor remembers the width.

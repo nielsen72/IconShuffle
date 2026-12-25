@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "iPhoneで表示",
   "library.show_label": "{name}をiPhoneで表示：{where}",
+  "library.icons": { "other": "{count}個のアイコン" },
+  "library.icons_title": "このアプリのアイコンがホーム画面に複数あります",
   "library.none_home": "ホーム画面にAppはありません。",
 
   "status.usb": "USBで接続中です。",
@@ -99,6 +101,8 @@
   "badge.offloaded": "取り除き済み：Appは削除され、アイコンだけが残っています",
   "badge.webclip": "Webクリップ",
   "badge.webapp": "Webアプリ",
+  "badge.extra_icon": "追加のアイコン: {name}はホーム画面に複数あります",
+  "item.extra_icon": "{name}（追加のアイコン）",
 
   "widget.small": "小サイズのウィジェット",
   "widget.medium": "中サイズのウィジェット",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name}に一致するAppが複数あります。配置ファイルではバンドルIDを使ってください。",
   "issue.not_removable.webclip": "{name}はここからは削除できません。iPhoneがWebクリップを元に戻すためです。iPhone上で削除し（長押しして「ブックマークを削除」）、もう一度読み込んでください。",
   "issue.not_removable.webapp": "{name}はここからは削除できません。iPhoneがWebアプリを元に戻すためです。iPhone上で削除し（長押しして削除）、もう一度読み込んでください。",
+  "issue.not_removable.extra_icon": "{name}はここからは削除できません。iPhoneが追加のアイコンを元に戻すためです。iPhone上でアイコンを長押しし、「アプリを削除」、「ホーム画面から取り除く」の順に選んでから、もう一度読み込んでください。",
   "issue.removal_not_allowed": "{names}を削除するには確認が必要です。",
   "issue.invalid_toml": "有効なTOMLファイルではありません：{detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "ウィジェットを削除…",
   "menu.why_webclip": "このWebクリップを削除できないのはなぜ?",
   "menu.why_webapp": "このWebアプリを削除できないのはなぜ?",
+  "menu.why_extra_icon": "この追加のアイコンを削除できないのはなぜ?",
   "menu.add_to_page": "{page}ページ目に追加",
   "menu.add_to_dock": "Dockに追加",
   "menu.delete": "iPhoneから削除…",

@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "Auf dem iPhone zeigen",
   "library.show_label": "{name} auf dem iPhone zeigen: {where}",
+  "library.icons": { "one": "1 Symbol", "other": "{count} Symbole" },
+  "library.icons_title": "Diese App hat mehr als ein Symbol auf dem Home-Bildschirm",
   "library.none_home": "Keine Apps auf dem Home-Bildschirm.",
 
   "status.usb": "Über USB verbunden.",
@@ -99,6 +101,8 @@
   "badge.offloaded": "Ausgelagert: Die App ist nicht auf dem iPhone, nur ihr Icon",
   "badge.webclip": "Webclip",
   "badge.webapp": "Web-App",
+  "badge.extra_icon": "Zusätzliches Symbol: {name} liegt mehrfach auf dem Home-Bildschirm",
+  "item.extra_icon": "{name} (zusätzliches Symbol)",
 
   "widget.small": "Kleines Widget",
   "widget.medium": "Mittleres Widget",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name} passt zu mehreren Apps; das Layout muss die Bundle-ID verwenden.",
   "issue.not_removable.webclip": "{name} kann hier nicht entfernt werden: Das iPhone legt Webclips wieder an. Lösch ihn auf dem iPhone (gedrückt halten, dann „Lesezeichen löschen“) und lies danach neu ein.",
   "issue.not_removable.webapp": "{name} kann hier nicht entfernt werden: Das iPhone legt Web-Apps wieder an. Lösch sie auf dem iPhone (gedrückt halten, dann löschen) und lies danach neu ein.",
+  "issue.not_removable.extra_icon": "{name} kann hier nicht entfernt werden: Das iPhone legt zusätzliche Symbole wieder an. Halte das Symbol auf dem iPhone gedrückt, wähle „App entfernen“ und dann „Vom Home-Bildschirm entfernen“. Lies danach neu ein.",
   "issue.removal_not_allowed": "Das Entfernen von {names} musst du bestätigen.",
   "issue.invalid_toml": "Die Datei ist kein gültiges TOML: {detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "Widget entfernen ...",
   "menu.why_webclip": "Warum kann ich diesen Webclip nicht entfernen?",
   "menu.why_webapp": "Warum kann ich diese Web-App nicht entfernen?",
+  "menu.why_extra_icon": "Warum kann ich dieses zusätzliche Symbol nicht entfernen?",
   "menu.add_to_page": "Zu Seite {page} hinzufügen",
   "menu.add_to_dock": "Zum Dock hinzufügen",
   "menu.delete": "Vom iPhone löschen …",

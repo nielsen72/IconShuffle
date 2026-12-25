@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "在手机上显示",
   "library.show_label": "在手机上显示 {name}：{where}",
+  "library.icons": { "other": "{count} 个图标" },
+  "library.icons_title": "此 App 在主屏幕上有多个图标",
   "library.none_home": "主屏幕上没有 App。",
 
   "status.usb": "已通过 USB 连接。",
@@ -99,6 +101,8 @@
   "badge.offloaded": "已卸载：手机上只有图标，没有 App 本身",
   "badge.webclip": "Web快捷方式",
   "badge.webapp": "Web App",
+  "badge.extra_icon": "额外图标：{name}在主屏幕上出现了多次",
+  "item.extra_icon": "{name}（额外图标）",
 
   "widget.small": "小号小组件",
   "widget.medium": "中号小组件",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name}匹配多个 App；布局文件中必须使用 bundle ID。",
   "issue.not_removable.webclip": "无法在这里移除{name}：iPhone 会把 Web快捷方式放回去。请在 iPhone 上删除它（按住图标，然后选“删除书签”），再重新读取。",
   "issue.not_removable.webapp": "无法在这里移除{name}：iPhone 会把 Web App 放回去。请在 iPhone 上删除它（按住图标，然后删除），再重新读取。",
+  "issue.not_removable.extra_icon": "无法在这里移除{name}：iPhone 会把额外图标放回去。请在 iPhone 上按住图标，选择“移除 App”，再选择“从主屏幕移除”，然后重新读取。",
   "issue.removal_not_allowed": "移除{names}需要你确认。",
   "issue.invalid_toml": "文件不是有效的 TOML：{detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "移除小组件…",
   "menu.why_webclip": "为什么无法移除这个 Web快捷方式？",
   "menu.why_webapp": "为什么无法移除这个 Web App？",
+  "menu.why_extra_icon": "为什么无法移除这个额外图标？",
   "menu.add_to_page": "添加到第 {page} 页",
   "menu.add_to_dock": "添加到程序坞",
   "menu.delete": "从 iPhone 删除…",

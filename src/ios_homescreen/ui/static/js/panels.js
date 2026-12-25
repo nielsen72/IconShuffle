@@ -7,7 +7,7 @@ import { html } from "./html.js";
 import { ICON } from "./layout.js";
 import { joinList, t } from "./i18n.js";
 import { describeChange, errorText, eventText, issueText, refusalShort, relativeTime } from "./messages.js";
-import { allItems, fromView, libraryItem, locate, shownApps } from "./ops.js";
+import { allItems, appIcons, fromView, libraryItem, locate } from "./ops.js";
 import { getState, setState, useStore } from "./store.js";
 import { Icon, ItemIcon } from "./visuals.js";
 
@@ -23,16 +23,16 @@ const FILTERS = [
 ];
 
 // Installed apps for the list. Apps on the home screen carry `where`, where they are in
-// the draft; the filter picks which of the two kinds show.
+// the draft, and `iconIds`, their icons there; the filter picks which of the two kinds show.
 function libraryApps(state) {
   if (!state.draft) return [];
-  const shown = shownApps(state.draft);
-  const before = state.baseline ? shownApps(fromView(state.baseline)) : new Set();
+  const shown = appIcons(state.draft);
+  const before = state.baseline ? appIcons(fromView(state.baseline)) : new Map();
   return state.apps
     .filter((app) => HOME_TYPES.has(app.type))
     .map((app) =>
       shown.has(app.id)
-        ? { ...app, where: whereText(state.draft, app.id) }
+        ? { ...app, iconIds: shown.get(app.id), where: whereText(state.draft, shown.get(app.id)[0]) }
         : { ...app, leaving: before.has(app.id) },
     );
 }
@@ -121,10 +121,10 @@ function FilterChips({ value }) {
 function AppRow({ app }) {
   const icon = useRef(null);
   const state = getState();
-  const found = app.where ? locate(state.draft, app.id) : null;
+  const found = app.where ? locate(state.draft, app.iconIds[0]) : null;
   const item = found ? found.item : libraryItem(app);
   const from = found ? { c: found.c, i: found.i } : null;
-  const selected = state.selected.includes(app.id);
+  const selected = state.selected.includes(item.id);
   const page = state.page + 1;
   const openMenu = (x, y) => setState({ menu: { x, y, item, fromLibrary: true } });
   return html`<li
@@ -151,10 +151,13 @@ function AppRow({ app }) {
               class="lib-where"
               title=${t("library.show_title")}
               aria-label=${t("library.show_label", { name: app.name, where: app.where })}
-              onClick=${() => actions.reveal(app.id)}
+              onClick=${() => actions.reveal(item.id)}
             >
               ${app.where}
             </button>`
+          : null}
+        ${app.iconIds?.length > 1
+          ? html`<span class="lib-note" title=${t("library.icons_title")}>${t("library.icons", { count: app.iconIds.length })}</span>`
           : null}
         ${app.leaving ? html`<span class="lib-note">${t("library.leaving")}</span>` : html`<${KindNote} app=${app} />`}
       </span>

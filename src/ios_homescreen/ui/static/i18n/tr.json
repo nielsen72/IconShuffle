@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "Telefonda göster",
   "library.show_label": "{name} uygulamasını telefonda göster: {where}",
+  "library.icons": { "one": "1 simge", "other": "{count} simge" },
+  "library.icons_title": "Bu uygulamanın ana ekranda birden fazla simgesi var",
   "library.none_home": "Ana ekranda uygulama yok.",
 
   "status.usb": "USB ile bağlı.",
@@ -99,6 +101,8 @@
   "badge.offloaded": "Kaldırılmış: uygulamanın kendisi telefonda yok, yalnız simgesi duruyor",
   "badge.webclip": "Web kısayolu",
   "badge.webapp": "Web uygulaması",
+  "badge.extra_icon": "Fazladan simge: {name} ana ekranda birden fazla kez duruyor",
+  "item.extra_icon": "{name} (fazladan simge)",
 
   "widget.small": "Küçük widget",
   "widget.medium": "Orta widget",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name} adı birden fazla uygulamaya uyuyor; düzen dosyasında paket kimliği (bundle id) yazılmalı.",
   "issue.not_removable.webclip": "{name} buradan kaldırılamaz: iPhone web kısayollarını geri koyar. iPhone'da sil (simgeye basılı tut, sonra Yer İşaretini Sil), ardından telefonu yeniden oku.",
   "issue.not_removable.webapp": "{name} buradan kaldırılamaz: iPhone web uygulamalarını geri koyar. iPhone'da sil (simgeye basılı tut, sonra sil), ardından telefonu yeniden oku.",
+  "issue.not_removable.extra_icon": "{name} buradan kaldırılamaz: iPhone fazladan simgeleri geri koyar. iPhone'da simgeye basılı tut, Uygulamayı Sil'i, ardından Ana Ekrandan Sil'i seç. Sonra telefonu yeniden oku.",
   "issue.removal_not_allowed": "{names} kaldırılacak; bunun için onayın gerekiyor.",
   "issue.invalid_toml": "Dosya geçerli bir TOML değil: {detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "Widget'ı kaldır...",
   "menu.why_webclip": "Bu web kısayolu neden kaldırılamıyor?",
   "menu.why_webapp": "Bu web uygulaması neden kaldırılamıyor?",
+  "menu.why_extra_icon": "Bu fazladan simge neden kaldırılamıyor?",
   "menu.add_to_page": "{page}. sayfaya ekle",
   "menu.add_to_dock": "Dock'a ekle",
   "menu.delete": "iPhone'dan sil…",

@@ -32,6 +32,7 @@ from .state import (
     StateError,
     fingerprint,
     folder_pages,
+    is_extra_icon,
     is_folder,
     is_hidden_app,
     item_id,
@@ -57,6 +58,7 @@ _DELETE_ON_PHONE = {
     "webclip": "touch and hold it, then Delete Bookmark",
     "webapp": "touch and hold it, then delete it",
 }
+_DELETE_EXTRA_ICON = "touch and hold it, Remove App, then Remove from Home Screen"
 
 _ITEM_KEYS = {
     "app": {"type", "id"},
@@ -445,15 +447,21 @@ def _specials(state: Any) -> dict[str, Any]:
 
 def _not_removable(ident: str, item: Any) -> LayoutIssue:
     kind = item_kind(item)
-    label = "web clip" if kind == "webclip" else "web app"
+    extra = is_extra_icon(item)
+    label = "web clip" if kind == "webclip" else "extra app icon" if extra else "web app"
+    article = "An" if extra else "A"
+    how = _DELETE_EXTRA_ICON if extra else _DELETE_ON_PHONE[kind]
     name = item.get("displayName") if isinstance(item, Mapping) else None
     named = f"{label} {name!r} ({ident})" if name else f"{label} {ident}"
+    details = {"id": ident, "kind": kind, "name": str(name or "")}
+    if extra:
+        details["extra_icon"] = True
     return LayoutIssue(
         "not_removable",
-        f"the layout leaves out the {named}. A {label} cannot be removed by writing a "
+        f"the layout leaves out the {named}. {article} {label} cannot be removed by writing a "
         "layout: the iPhone puts it back. Keep it in the layout, or delete it on the "
-        f"iPhone ({_DELETE_ON_PHONE[kind]}) and pull again",
-        details={"id": ident, "kind": kind, "name": str(name or "")},
+        f"iPhone ({how}) and pull again",
+        details=details,
     )
 
 

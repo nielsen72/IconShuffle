@@ -8,22 +8,24 @@ from typing import Any
 from .state import (
     app_type,
     counts_for_home_screen,
+    extra_icon_app,
     folder_pages,
     is_folder,
     is_hidden_app,
     item_id,
     item_kind,
+    placed_apps,
     split_state,
-    visible_apps,
 )
 
 
 def library_apps(state: Any, apps: Mapping[str, Any]) -> list[str]:
     """Installed User/System apps that are not on the home screen (App Library only).
 
-    Hidden system services are left out: iOS shows them nowhere.
+    An app whose only icon is an extra one is on the home screen: adding it from here
+    would give it two. Hidden system services are left out: iOS shows them nowhere.
     """
-    shown = visible_apps(state)
+    shown = placed_apps(state, apps)
     return sorted(
         ident
         for ident, meta in apps.items()
@@ -49,18 +51,21 @@ def app_places(read: Mapping[str, Any]) -> list[dict[str, Any]]:
     state = read["state"]
     apps: Mapping[str, Any] = read.get("apps", {}) or {}
     found: dict[str, dict[str, Any]] = {}
+    extra: dict[str, dict[str, Any]] = {}
 
     def add(item: Any, where: dict[str, Any]) -> None:
-        if item_kind(item) != "app":
+        second = extra_icon_app(item, apps)
+        if second is None and item_kind(item) != "app":
             return
-        ident = item_id(item)
+        ident = second or item_id(item)
         meta = apps.get(ident)
         name = (
             (isinstance(item, Mapping) and item.get("displayName"))
             or (isinstance(meta, Mapping) and meta.get("name"))
             or ident
         )
-        found.setdefault(
+        # The app's own icon says where it is; an extra icon only when there is no other.
+        (extra if second else found).setdefault(
             ident,
             {
                 "name": str(name),
@@ -93,6 +98,7 @@ def app_places(read: Mapping[str, Any]) -> list[dict[str, Any]]:
     for page_no, page in enumerate(pages, 1):
         for position, item in enumerate(page, 1):
             place(item, {"section": "page", "page": page_no, "index": position})
+    found = {**extra, **found}
     for ident in library_apps(state, apps):
         meta = apps[ident]
         found.setdefault(

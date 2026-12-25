@@ -129,6 +129,22 @@ def is_extra_icon(item: Any) -> bool:
     return is_webapp(item) and item.get("bundleIdentifier") != SAFARI
 
 
+def extra_icon_app(item: Any, apps: Mapping[str, Any]) -> str | None:
+    """The app ``item`` is a second icon of, or ``None`` when it is something else.
+
+    A web app another browser put on the home screen could have the same shape; one with a
+    name of its own is not a second icon of the browser.
+    """
+    if not is_extra_icon(item):
+        return None
+    bundle = str(item["bundleIdentifier"])
+    meta = apps.get(bundle)
+    if not isinstance(meta, Mapping):
+        return None
+    name = _text(item.get("displayName"))
+    return bundle if name is None or name == meta.get("name") else None
+
+
 def item_kind(item: Any) -> str:
     """Return ``"folder"``, ``"widget"``, ``"webclip"``, ``"webapp"`` or ``"app"``."""
     if is_folder(item):
@@ -249,6 +265,16 @@ def visible_apps(state: State) -> set[str]:
     """Bundle identifiers of apps in the dock, on pages and inside folders."""
     dock, pages = split_state(state)
     return {ident for section in [dock, *pages] for item in section for ident in _apps_in(item)}
+
+
+def placed_apps(state: State, apps: Mapping[str, Any]) -> set[str]:
+    """:func:`visible_apps`, plus the installed apps that only have an extra icon there.
+
+    For what a person is told. A write needs :func:`visible_apps`: ``ignored`` has to list
+    an app whose own icon is not on the home screen, or SpringBoard adds that icon.
+    """
+    extra = {extra_icon_app(item, apps) for item in iter_items(state)}
+    return visible_apps(state) | {ident for ident in extra if ident is not None}
 
 
 def app_type(meta: Any) -> str | None:

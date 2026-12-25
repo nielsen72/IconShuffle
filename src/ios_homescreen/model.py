@@ -19,6 +19,7 @@ from .state import (
     PAGE_CELLS,
     WIDGET_CELLS,
     cell_count,
+    extra_icon_app,
     fingerprint,
     folder_pages,
     is_extra_icon,
@@ -139,6 +140,8 @@ def _view(item: Any, apps: Mapping[str, Any], folder_no: list[int]) -> dict[str,
         view["app"] = owner
         if is_extra_icon(data):
             view["extra_icon"] = True
+            if extra_icon_app(data, apps):
+                view["extra_of"] = _app_name(apps, owner)
             view["name"] = str(name or f"{_app_name(apps, owner)} (extra icon)")
         else:
             view["name"] = str(name or f"{_app_name(apps, owner)} web app")

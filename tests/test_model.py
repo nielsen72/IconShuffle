@@ -8,6 +8,7 @@ import samples
 from ios_homescreen.export import export_layout
 from ios_homescreen.model import describe, to_document
 from ios_homescreen.planner import LayoutError, plan_layout
+from ios_homescreen.report import app_places
 from ios_homescreen.state import same_layout
 
 
@@ -245,3 +246,68 @@ def test_a_second_icon_of_an_app_is_not_called_a_web_app():
     assert "# extra icon (Photos)" in text
     assert "# web app (Safari)" in text
     assert plan_layout(text, read).payload["iconLists"] == read["state"][1:]
+
+
+PHOTOS = "com.apple.mobileslideshow"
+
+
+def _extra_icon_read(*items, **meta):
+    return {
+        "state": [[], [{"bundleIdentifier": "com.a", "displayIdentifier": "com.a"}, *items]],
+        "apps": {
+            "com.a": {"name": "A", "type": "User"},
+            PHOTOS: {"name": "Photos", "type": "System", **meta},
+        },
+    }
+
+
+SECOND = {"bundleIdentifier": PHOTOS, "displayIdentifier": "F7F9EBCE", "iconType": "app"}
+
+
+def test_an_app_with_only_an_extra_icon_is_not_offered_from_the_library():
+    # Adding it from there would give the app two icons.
+    read = _extra_icon_read(SECOND)
+
+    view = describe(read)
+
+    assert view["library"] == []
+    assert view["pages"][0]["items"][1]["extra_of"] == "Photos"
+    assert "Only in the App Library" not in export_layout(read)
+    (photos,) = [app for app in app_places(read) if app["id"] == PHOTOS]
+    assert photos["name"] == "Photos"
+    assert photos["where"] == {"section": "page", "page": 1, "index": 2}
+
+
+def test_an_app_with_only_an_extra_icon_is_still_ignored_in_a_write():
+    # Its own icon is not on the home screen; left out of `ignored`, SpringBoard adds it.
+    read = _extra_icon_read(SECOND)
+
+    plan = plan_layout(export_layout(read), read)
+
+    assert plan.payload["ignored"] == [PHOTOS]
+
+
+def test_the_own_icon_says_where_an_app_with_two_icons_is():
+    own = {"bundleIdentifier": PHOTOS, "displayIdentifier": PHOTOS}
+
+    places = app_places(_extra_icon_read(SECOND, own))
+
+    assert [app["where"]["index"] for app in places if app["id"] == PHOTOS] == [3]
+
+
+def test_a_web_app_with_its_own_name_does_not_place_the_browser():
+    read = _extra_icon_read({**SECOND, "displayName": "Planner"})
+
+    view = describe(read)
+
+    assert [app["id"] for app in view["library"]] == [PHOTOS]
+    assert "extra_of" not in view["pages"][0]["items"][1]
+
+
+def test_leaving_out_an_extra_icon_says_how_to_remove_it():
+    read = _extra_icon_read(SECOND)
+
+    with pytest.raises(LayoutError, match="Remove from Home Screen") as error:
+        plan_layout('[[pages]]\nitems = ["com.a"]', read)
+
+    assert error.value.issues[0].details["extra_icon"] is True
