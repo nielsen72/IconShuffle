@@ -887,14 +887,15 @@ async def _restore(
                 code="other_device",
             )
         current = await _timed(device.read_state(), timing.read_timeout, "Reading the layout")
-        if same_layout(current, target):
+        apps = await _timed(device.installed_apps(), timing.read_timeout, "Reading the apps")
+        fitted = api.fit_to_phone(target, current, apps)
+        if same_layout(current, fitted.state):
             say("The iPhone already shows this layout. Nothing was written.")
             report(status="unchanged", changes=[])
             return EXIT_OK
-        apps = await _timed(device.installed_apps(), timing.read_timeout, "Reading the apps")
         say()
         say(f"Changes to {info.get('name') or 'the iPhone'}:")
-        changes = api.changes_between({"state": current, "apps": apps}, target)
+        changes = api.changes_between({"state": current, "apps": apps}, fitted.state)
         report(changes=changes, summary=change_summary(changes))
         _show_changes(changes)
         say()

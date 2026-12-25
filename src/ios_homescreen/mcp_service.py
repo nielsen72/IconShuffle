@@ -388,7 +388,14 @@ class Service:
             current = await device.read_state()
             apps = await device.installed_apps()
         result: dict[str, Any] = {"backup": path.name, "made_on": recorded}
-        if same_layout(current, target):
+        fitted = api.fit_to_phone(target, current, apps)
+        if fitted.skipped:
+            result["no_longer_on_phone"] = list(fitted.skipped)
+        if fitted.uncertain:
+            result["may_not_come_back"] = list(fitted.uncertain)
+        if fitted.kept:
+            result["kept"] = list(fitted.kept)
+        if same_layout(current, fitted.state):
             return {
                 **result,
                 "unchanged": True,
@@ -396,7 +403,7 @@ class Service:
                 **_changes([]),
                 "next_step": "The iPhone already shows this backup; there is nothing to restore.",
             }
-        changes = api.changes_between({"state": current, "apps": apps}, target)
+        changes = api.changes_between({"state": current, "apps": apps}, fitted.state)
         pending = _Pending("restore", target, fingerprint(current))
         return {
             **result,

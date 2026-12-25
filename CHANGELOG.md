@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Editor: changes made on the iPhone since the last read are no longer lost without a word. Deleting an app while the draft had edits made the editor forget which read the edits came from, so the next Apply skipped the check. **Apply anyway** now lists what it changes on the phone as it is now, and stops again if the phone changes after that list. Apply also stops when a different iPhone is connected.
+- Editor: Restore reads the phone and lists what the backup would change before you confirm, and warns when the backup was made on another iPhone. It stops if the phone changes after the list was shown.
+- A backup from before an app was deleted or a web clip was added can be restored. Such a restore used to be rolled back every time. What is no longer on the iPhone is left out, web clips newer than the backup stay at the end, and both are named (editor, `restore` and the MCP server).
+- An extra icon of an Apple app counts as that app's icon also when the phone names it in its own language, and a second Safari icon is told from a web app by its name. When it is still unclear, adding the app from the App Library warns that it may get two icons.
+- Editor: Sort A-Z asks first, once per session, and says that apps on hidden pages are mixed in with the visible ones.
+- Editor: the Apply dialog warns when a page's widgets and icons do not fit in their order, even though there are cells enough.
+- Editor: deleting an app also takes the widgets that left the phone with it out of the draft. They used to block Apply.
+
 ## 0.5.0 — 2026-12-25
 
 - An app whose only icon on the home screen is an extra one (a second icon, with an id of its own) no longer shows as "only in the App Library". Adding it from there gave it two icons on the phone. The editor, `pull`, `apps` and the MCP server now all count it as on the home screen.

@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import * as actions from "./actions.js";
 import { FoldersDialog } from "./folders.js";
 import { html } from "./html.js";
-import { t } from "./i18n.js";
+import { joinList, t } from "./i18n.js";
 import { describeChange, errorText, eventText, formatDate, issueText, relativeTime, system } from "./messages.js";
 import { MAX_PAGES } from "./layout.js";
-import { FOLDABLE, REMOVABLE, STUCK, allItems, blockReason, locate, removeAll, removeId, tidyFolders } from "./ops.js";
+import { FOLDABLE, REMOVABLE, STUCK, allItems, blockReason, crowdedPages, fromView, locate, removeAll, removeId, tidyFolders } from "./ops.js";
 import { renderCode } from "./phone.js";
 import { getState, setState, useStore } from "./store.js";
 import { itemName } from "./visuals.js";
@@ -38,6 +38,21 @@ const STEPS = [1, 2, 3, 4, 5];
 
 const check = html`<svg viewBox="0 0 20 20"><path d="m5 10.5 3.2 3L15 6.5" /></svg>`;
 
+// A change list for a decision: what leaves the home screen comes first, so a long list
+// never hides it.
+const LEAVES = new Set(["removed", "to_library"]);
+function ChangeLines({ changes, draft, limit = 8 }) {
+  const sorted = [...changes.filter((c) => LEAVES.has(c.kind)), ...changes.filter((c) => !LEAVES.has(c.kind))];
+  const lines = sorted.slice(0, limit).map((change) => describeChange(change, draft));
+  return html`<ul class="apply-lines">
+    ${lines.map(
+      (line) =>
+        html`<li class=${`tone-${line.tone}`}><strong>${line.title}</strong>${" "}<span>${line.detail}</span></li>`,
+    )}
+    ${changes.length > lines.length ? html`<li class="more">${t("apply.more", { count: changes.length - lines.length })}</li>` : null}
+  </ul>`;
+}
+
 function ApplyDialog() {
   const state = getState();
   const changes = state.check.changes || [];
@@ -45,16 +60,10 @@ function ApplyDialog() {
   const device = state.server?.device?.name || "iPhone";
   const removed = changes.filter((c) => c.kind === "removed");
   const widgets = state.draft && allItems(state.draft).some((item) => item.type === "widget");
-  const lines = changes.slice(0, 8).map((change) => describeChange(change, state.draft));
+  const crowded = state.draft && state.baseline ? crowdedPages(state.draft, fromView(state.baseline)) : [];
   return html`<${Modal} title=${t("apply.label")}>
     <h3 class="modal-title">${t("apply.title", { count: changes.length, device })}</h3>
-    <ul class="apply-lines">
-      ${lines.map(
-        (line) =>
-          html`<li class=${`tone-${line.tone}`}><strong>${line.title}</strong>${" "}<span>${line.detail}</span></li>`,
-      )}
-      ${changes.length > lines.length ? html`<li class="more">${t("apply.more", { count: changes.length - lines.length })}</li>` : null}
-    </ul>
+    <${ChangeLines} changes=${changes} draft=${state.draft} />
     ${summary.to_library?.length || summary.to_home_screen?.length
       ? html`<p class="apply-counts">
           ${summary.to_home_screen?.length ? `${t("apply.to_home", { count: summary.to_home_screen.length })} ` : ""}
@@ -66,6 +75,7 @@ function ApplyDialog() {
           ${t("apply.removed_warning", { count: removed.length })}
         </div>`
       : null}
+    ${crowded.map((page) => html`<div class="callout">${t("apply.crowded", { page })}</div>`)}
     ${widgets
       ? html`<div class="callout">
           ${t("apply.widgets_note")}
@@ -130,6 +140,9 @@ function JobDialog() {
         <h3>${error.title}</h3>
         ${error.code !== "layout_changed" ? html`<p>${t("job.nothing_written")}</p>` : null}
         ${error.steps?.length ? html`<ol class="screen-steps">${error.steps.map((s) => html`<li>${renderCode(s)}</li>`)}</ol>` : null}
+        ${error.changes?.length
+          ? html`<p>${t("job.anyway_changes")}</p><${ChangeLines} changes=${error.changes} draft=${state.draft} />`
+          : null}
         ${error.detail ? html`<details class="screen-detail"><summary>${t("error.details")}</summary><code>${error.detail}</code></details>` : null}
       </div>
     </div>`;
@@ -169,11 +182,37 @@ function JobDialog() {
   <//>`;
 }
 
+function RestorePreview({ preview, running }) {
+  const { changes, skipped, uncertain, kept, other_device: other, unchanged } = preview;
+  const cancel = html`<button class="btn" onClick=${actions.closePreview}>${t("action.cancel")}</button>`;
+  if (unchanged) return html`<div class="backup-preview"><p>${t("backups.unchanged")}</p><div class="backup-confirm">${cancel}</div></div>`;
+  return html`<div class="backup-preview">
+    ${other ? html`<div class="callout tone-danger">${t("backups.other_device", { device: other.name || other.model || other.udid })}</div>` : null}
+    <p>${t("backups.changes")}</p>
+    <${ChangeLines} changes=${changes} draft=${fromView(preview.view)} limit=${6} />
+    ${skipped.length ? html`<div class="callout">${t("backups.skipped", { names: joinList(skipped) })}</div>` : null}
+    ${uncertain.length ? html`<div class="callout">${t("backups.uncertain", { names: joinList(uncertain) })}</div>` : null}
+    ${kept.length ? html`<div class="callout">${t("backups.kept", { names: joinList(kept) })}</div>` : null}
+    <div class="backup-confirm">
+      <span>${t("backups.ask")}</span>
+      ${cancel}
+      <button class=${`btn ${other ? "btn-danger" : "btn-primary"}`} disabled=${running} onClick=${() => actions.restoreBackup(preview)}>${t("job.restore")}</button>
+    </div>
+  </div>`;
+}
+
 function BackupsDialog() {
   const state = getState();
   const backups = state.dialog.backups;
-  const [asking, setAsking] = useState(null);
+  const preview = state.dialog.preview;
+  const [asked, setAsked] = useState(null);
   const running = state.job?.state === "running";
+  const reading = running && state.job.kind === "restore-preview";
+  const ask = (name) => {
+    setAsked(name);
+    actions.closePreview();
+    actions.previewRestore(name);
+  };
   const showcase = Boolean(state.server?.showcase);
   return html`<${Modal} title=${t("top.backups")} wide>
     <h3 class="modal-title">${t("top.backups")}</h3>
@@ -184,19 +223,17 @@ function BackupsDialog() {
     ${backups?.length
       ? html`<ul class="backup-list">
           ${backups.map(
-            (b) => html`<li class=${asking === b.name ? "is-asking" : ""}>
+            (b) => html`<li class=${preview?.backup === b.name ? "is-asking" : ""}>
               <div class="backup-main">
                 <strong>${formatDate(b.created)}</strong>
                 <span>${b.summary ? t("backups.summary", { time: relativeTime(b.created), dock: t("backups.dock", { count: b.summary.dock }), pages: t("backups.pages", { count: b.summary.pages }), items: t("backups.items", { count: b.summary.items }) }) : relativeTime(b.created)}</span>
                 <span class="backup-file">${b.name}</span>
               </div>
-              ${asking === b.name
-                ? html`<div class="backup-confirm">
-                    <span>${t("backups.ask")}</span>
-                    <button class="btn" onClick=${() => setAsking(null)}>${t("action.cancel")}</button>
-                    <button class="btn btn-primary" disabled=${running} onClick=${() => actions.restoreBackup(b.name)}>${t("job.restore")}</button>
-                  </div>`
-                : html`<button class="btn" disabled=${running} onClick=${() => setAsking(b.name)}>${t("backups.restore_more")}</button>`}
+              ${preview?.backup === b.name
+                ? html`<${RestorePreview} preview=${preview} running=${running} />`
+                : reading && asked === b.name
+                  ? html`<span><span class="spinner small"></span> ${t("backups.checking")}</span>`
+                  : html`<button class="btn" disabled=${running} onClick=${() => ask(b.name)}>${t("backups.restore_more")}</button>`}
             </li>`,
           )}
         </ul>`
@@ -236,6 +273,17 @@ function ConfirmRead() {
     <div class="modal-actions">
       <button class="btn" data-autofocus onClick=${close}>${t("reread.keep")}</button>
       <button class="btn btn-danger" onClick=${() => actions.readFromPhone({ confirmed: true })}>${t("reread.discard")}</button>
+    </div>
+  <//>`;
+}
+
+function ConfirmSort() {
+  return html`<${Modal} title=${t("top.sort")}>
+    <h3 class="modal-title">${t("sort.title")}</h3>
+    <p class="modal-text">${t("sort.text")}</p>
+    <div class="modal-actions">
+      <button class="btn" onClick=${close}>${t("action.cancel")}</button>
+      <button class="btn btn-primary" data-autofocus onClick=${() => actions.sortAZ({ confirmed: true })}>${t("top.sort")}</button>
     </div>
   <//>`;
 }
@@ -311,6 +359,7 @@ export function Dialogs() {
   if (kind === "confirm-remove") return html`<${ConfirmRemove} />`;
   if (kind === "confirm-delete") return html`<${ConfirmDelete} />`;
   if (kind === "confirm-read") return html`<${ConfirmRead} />`;
+  if (kind === "confirm-sort") return html`<${ConfirmSort} />`;
   if (kind === "confirm-import") return html`<${ConfirmImport} />`;
   if (kind === "import-issues") return html`<${ImportIssues} />`;
   if (kind === "folders") return html`<${FoldersDialog} />`;

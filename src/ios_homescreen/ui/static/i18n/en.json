@@ -174,6 +174,7 @@
   "apply.to_home": { "one": "1 app comes to the home screen.", "other": "{count} apps come to the home screen." },
   "apply.to_library": { "one": "1 app goes to the App Library and stays installed.", "other": "{count} apps go to the App Library and stay installed." },
   "apply.removed_warning": { "one": "After you apply, the only way to get this widget back is to add it again on the iPhone or to restore the backup.", "other": "After you apply, the only way to get these widgets back is to add them again on the iPhone or to restore the backup." },
+  "apply.crowded": "Page {page}: the widgets and icons do not fit in this order. The iPhone may move them, or the write may be rolled back. Moving the widgets first on the page helps.",
   "apply.widgets_note": "Widgets where you chose what they show may go back to their default choice after the write.",
   "apply.gaps_note": "Empty spaces between icons are not kept, and hidden pages become visible again: the iPhone reports neither, so a write cannot keep them.",
   "apply.safety_backup": "Backup",
@@ -201,6 +202,7 @@
   "job.nothing_written": "Nothing was written unless the steps above say so.",
   "job.reread_failed": "Reading the phone afterwards failed: {reason}. Use Read from phone.",
   "job.apply_anyway": "Apply anyway",
+  "job.anyway_changes": "Compared with the phone as it is now, applying anyway changes this:",
   "job.open_backups": "Open Backups",
   "job.working": "Working...",
 
@@ -214,6 +216,13 @@
   "backups.items": { "one": "1 item", "other": "{count} items" },
   "backups.ask": "Write this backup to the phone?",
   "backups.restore_more": "Restore...",
+  "backups.checking": "Reading the phone to see what changes...",
+  "backups.changes": "Restoring this backup changes this on the phone:",
+  "backups.unchanged": "The phone already looks like this backup.",
+  "backups.other_device": "This backup was made on another iPhone: {device}.",
+  "backups.skipped": "No longer on the iPhone, so left out: {names}.",
+  "backups.uncertain": "May not come back, because they are not on the home screen now: {names}.",
+  "backups.kept": "Newer than the backup and only removable on the iPhone, so kept at the end: {names}.",
 
   "remove.button": "Remove widget",
   "remove.title": "Remove the {name} widget?",
@@ -228,6 +237,8 @@
   "reread.text": "Your changes have not been applied. Reading the phone replaces them with what is on it now.",
   "reread.keep": "Keep editing",
   "reread.discard": "Discard and read",
+  "sort.title": "Sort all pages together?",
+  "sort.text": "Apps move between pages. If you have hidden pages on the iPhone, their apps are mixed in with the visible ones, because IconShuffle cannot see which pages are hidden. Hiding the page again afterwards does not undo that. Nothing is written until you press Apply.",
 
   "import.label": "Import layout",
   "import.title": { "one": "{file} leaves out 1 widget", "other": "{file} leaves out {count} widgets" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "Could not read that file.",
   "toast.imported": "Imported the layout file.",
   "toast.sorted": "Sorted A-Z.",
+  "toast.maybe_twice": "{name} may already have an icon on the home screen: “{other}”. Check the phone before you apply, or you may get two.",
   "toast.folders_made": { "one": "Sorted apps into 1 folder.", "other": "Sorted apps into {count} folders." },
   "toast.to_library": "{name} goes to the App Library.",
   "toast.many_to_library": { "one": "1 app goes to the App Library.", "other": "{count} apps go to the App Library." },
@@ -435,6 +447,15 @@
     "Someone moved things on the phone after the last read, so nothing was written.",
     "Read from phone again (your edits here are lost), or apply anyway to overwrite the phone's current layout."
   ],
+  "error.restore_changed.title": "The home screen changed on the iPhone",
+  "error.restore_changed.steps": [
+    "It changed after you were shown what the backup changes, so nothing was written.",
+    "Open Backups and choose the backup again to see the new list."
+  ],
+  "error.device_changed.title": "A different iPhone is connected",
+  "error.device_changed.steps": [
+    "Connect the iPhone you read before, or read this one from the phone first."
+  ],
   "error.showcase.title": "Showcase mode does not write",
   "error.showcase.steps": [
     "Start the editor without --showcase to change the phone."
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "The device did not confirm the write. That alone is not an error; checking.",
   "event.widgets_reflowed": "iOS moved widgets within their page to keep it packed: {names}.",
   "event.webclips_added": "iOS put web clips on the home screen that it had not shown before: {names}.",
+  "event.restore_skipped": "No longer on the iPhone, so left out: {names}.",
+  "event.restore_kept": "Newer than the backup and only removable on the iPhone, so kept at the end: {names}.",
   "event.verifying": "Re-reading the layout to verify it...",
   "event.verified": "Layout verified.",
   "event.rolling_back": "The new layout could not be verified. Rolling back to the backup...",

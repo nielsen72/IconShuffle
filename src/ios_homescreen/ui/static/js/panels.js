@@ -431,7 +431,7 @@ export function ChangesPanel() {
   const ready = state.draft && check.ok && check.dirty && !check.pending && !running;
   let label = t("action.apply");
   if (!state.draft) label = t("action.apply");
-  else if (running) label = state.job.kind === "read" ? t("changes.reading") : state.job.kind === "uninstall" ? t("job.working") : t("job.applying");
+  else if (running) label = ["read", "restore-preview"].includes(state.job.kind) ? t("changes.reading") : state.job.kind === "uninstall" ? t("job.working") : t("job.applying");
   else if (!check.ok) label = t("changes.fix", { count: check.issues.length });
   else if (!check.dirty) label = t("changes.none_to_apply");
   return html`<aside class=${`panel changes${state.drawer === "changes" ? " is-open" : ""}`} aria-label=${t("top.changes")}>

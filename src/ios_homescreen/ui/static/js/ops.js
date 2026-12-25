@@ -4,7 +4,7 @@
 //
 // A place ("container") is { s: "dock" } | { s: "page", p } | { s: "folder", fid, fp }.
 
-import { DOCK_SLOTS, FOLDER_SLOTS, PAGE_CELLS, pageCells } from "./layout.js";
+import { DOCK_SLOTS, FOLDER_SLOTS, PAGE_CELLS, overflows, pageCells } from "./layout.js";
 
 export const FOLDABLE = new Set(["app", "webclip", "webapp"]);
 // Widgets can be removed, after a confirmation; they cannot be put back from here.
@@ -264,6 +264,28 @@ export function appIcons(draft) {
     icons.set(app, item.id === app ? [item.id, ...ids] : [...ids, item.id]);
   }
   return icons;
+}
+
+// Page numbers (1-based, empty pages skipped) that changed and whose items do not fit in
+// their order. A page the phone already had like that is its own business.
+export function crowdedPages(draft, baseline) {
+  const key = (items) => items.map((item) => item.id).join("\n");
+  const known = new Set(baseline.pages.map(key));
+  return draft.pages
+    .filter((items) => items.length)
+    .map((items, i) => (overflows(items) && !known.has(key(items)) ? i + 1 : 0))
+    .filter(Boolean);
+}
+
+// Apps new in `next` that may already have an icon: an item of the app's own that is not
+// known to be a web app or a second icon. Returns [app item, that item] pairs.
+export function possibleTwins(before, next) {
+  const had = new Set(allItems(before).map((item) => item.id));
+  const items = allItems(next);
+  return items
+    .filter((item) => item.type === "app" && !had.has(item.id))
+    .map((item) => [item, items.find((x) => x.type === "webapp" && !x.extra_of && x.app === item.id)])
+    .filter(([, twin]) => twin);
 }
 
 // Everything that is not a folder, folders included, flattened.

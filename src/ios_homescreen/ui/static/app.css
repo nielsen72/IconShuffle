@@ -2551,6 +2551,11 @@ body.is-dragging .lib-row:hover {
   white-space: nowrap;
 }
 
+.backup-preview {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
 .backup-confirm {
   display: flex;
   align-items: center;

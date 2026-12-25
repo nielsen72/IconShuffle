@@ -96,6 +96,12 @@ export function pack(items) {
   return Math.max(0, ...dense.map((p) => p.row + p.h)) < rows ? dense : sparse;
 }
 
+// More rows than a page has: the icons and widgets do not fit in this order, even when
+// there are cells enough.
+export function overflows(items) {
+  return Math.max(0, ...pack(items).map((p) => p.row + p.h)) > ROWS;
+}
+
 export function cellBox(pos) {
   return {
     x: GRID_LEFT + pos.col * PITCH_X,

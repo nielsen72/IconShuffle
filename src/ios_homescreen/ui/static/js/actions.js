@@ -16,6 +16,9 @@ initState({
   boot: "loading",
   server: null,
   baseline: null,
+  // The read the draft was made from (its fingerprint); Apply sends it, so the server can
+  // tell when the phone changed since, whatever was read in between.
+  base: null,
   apps: [],
   draft: null,
   removed: [],
@@ -81,15 +84,16 @@ function clampPage(page, draft) {
 
 // ------------------------------------------------------------------ history
 
-export function commit(draft, { removed, label } = {}) {
+export function commit(draft, { removed, label, base } = {}) {
   const state = getState();
   const tidy = ops.tidyFolders(draft);
-  const past = [...state.past, { draft: state.draft, removed: state.removed, page: state.page }].slice(-HISTORY_LIMIT);
+  const past = [...state.past, { draft: state.draft, removed: state.removed, base: state.base, page: state.page }].slice(-HISTORY_LIMIT);
   let openFolder = state.openFolder;
   if (openFolder && !ops.findFolder(tidy, openFolder.id)) openFolder = null;
   setState({
     draft: tidy,
     removed: removed ?? state.removed,
+    base: base ?? state.base,
     past,
     future: [],
     openFolder,
@@ -98,6 +102,11 @@ export function commit(draft, { removed, label } = {}) {
   });
   scheduleCheck();
   if (label) toast(label, { action: { label: t("action.undo"), run: undo } });
+  if (state.draft) {
+    for (const [app, twin] of ops.possibleTwins(state.draft, tidy)) {
+      toast(t("toast.maybe_twice", { name: app.name, other: itemName(twin) }), { tone: "warning", duration: 9000 });
+    }
+  }
 }
 
 export function undo() {
@@ -107,9 +116,10 @@ export function undo() {
   setState({
     draft: last.draft,
     removed: last.removed,
+    base: last.base,
     page: clampPage(last.page, last.draft),
     past: state.past.slice(0, -1),
-    future: [{ draft: state.draft, removed: state.removed, page: state.page }, ...state.future],
+    future: [{ draft: state.draft, removed: state.removed, base: state.base, page: state.page }, ...state.future],
     openFolder: null,
     menu: null,
   });
@@ -123,8 +133,9 @@ export function redo() {
   setState({
     draft: next.draft,
     removed: next.removed,
+    base: next.base,
     page: clampPage(next.page, next.draft),
-    past: [...state.past, { draft: state.draft, removed: state.removed, page: state.page }],
+    past: [...state.past, { draft: state.draft, removed: state.removed, base: state.base, page: state.page }],
     future: state.future.slice(1),
     openFolder: null,
     menu: null,
@@ -135,7 +146,7 @@ export function redo() {
 export function discardChanges() {
   const state = getState();
   if (!state.baseline) return;
-  commit(ops.fromView(state.baseline), { removed: [], label: t("toast.discarded") });
+  commit(ops.fromView(state.baseline), { removed: [], base: state.baseline.fingerprint, label: t("toast.discarded") });
   setState({ page: 0, dialog: null });
 }
 
@@ -177,6 +188,7 @@ function adopt(server, { reset }) {
     const draft = ops.fromView(server.read.draft || view);
     Object.assign(patch, {
       draft,
+      base: view.fingerprint,
       removed: [],
       past: [],
       future: [],
@@ -293,7 +305,7 @@ async function settle(job) {
   // After "applied" the phone matches the draft: start fresh from the new read.
   const untouched = done && !isDirty() && !getState().check.pending;
   // Deleting an app leaves the layout alone, so edits in the draft are kept.
-  const reset = job.kind === "uninstall" ? untouched : job.kind === "apply" ? finished?.result?.status === "applied" : done;
+  const reset = job.kind === "uninstall" ? untouched : job.kind === "read" ? done : finished?.result?.status === "applied";
   try {
     await reload(reset);
   } catch (error) {
@@ -384,7 +396,7 @@ export async function startApply({ force = false } = {}) {
   const state = getState();
   let job;
   try {
-    ({ job } = await post("/api/apply", { layout: ops.toLayout(state.draft), remove: state.removed, force }));
+    ({ job } = await post("/api/apply", { layout: ops.toLayout(state.draft), remove: state.removed, base: state.base, force }));
   } catch (error) {
     if (error instanceof ApiError && error.data.issues) {
       setState({ check: { ...state.check, ok: false, issues: error.data.issues }, dialog: null });
@@ -398,10 +410,34 @@ export async function startApply({ force = false } = {}) {
   await settle(job);
 }
 
-export async function restoreBackup(name) {
+// Reads the phone and shows what the backup would change; the person confirms that list.
+export async function previewRestore(name) {
   let job;
   try {
-    ({ job } = await post("/api/backups/restore", { name }));
+    ({ job } = await post("/api/backups/preview", { name }));
+  } catch (error) {
+    toast(apiErrorText(error), { tone: "error" });
+    return;
+  }
+  const finished = await settle(job);
+  if (getState().dialog?.kind !== "backups") return;
+  if (finished?.state === "done") setState((state) => ({ dialog: { ...state.dialog, preview: finished.result } }));
+  else if (finished?.error) setState({ dialog: { kind: "error", error: finished.error, closeOnly: true } });
+}
+
+export function closePreview() {
+  setState((state) => ({ dialog: { ...state.dialog, preview: null } }));
+}
+
+export async function restoreBackup(preview) {
+  const name = preview.backup;
+  let job;
+  try {
+    ({ job } = await post("/api/backups/restore", {
+      name,
+      expected: preview.expected,
+      other_device: Boolean(preview.other_device),
+    }));
   } catch (error) {
     toast(apiErrorText(error), { tone: "error" });
     return;
@@ -417,7 +453,11 @@ export function askDelete(app) {
 // A deleted app leaves the draft and its undo history, so no step can bring it back.
 function forgetApp(id) {
   // Its extra icons go with it.
-  const drop = (draft) => ops.tidyFolders(ops.removeAll(draft, ops.allItems(draft).filter((item) => ops.appOf(item) === id)));
+  // So do the widgets that left the phone with it, by the read after the delete.
+  const left = new Set(ops.allItems(ops.fromView(getState().baseline || {})).map((item) => item.id));
+  const goes = (item) =>
+    ops.appOf(item) === id || (item.type === "widget" && (item.apps || []).includes(id) && !left.has(item.id));
+  const drop = (draft) => ops.tidyFolders(ops.removeAll(draft, ops.allItems(draft).filter(goes)));
   const step = (entry) => ({ ...entry, draft: drop(entry.draft) });
   const state = getState();
   if (!state.draft) return;
@@ -507,17 +547,26 @@ export async function importLayout(file) {
 export function useImported(result) {
   const state = getState();
   const removed = [...new Set([...state.removed, ...result.removed.map((x) => x.id)])];
-  commit(ops.fromView(result.view), { removed, label: t("toast.imported") });
+  commit(ops.fromView(result.view), { removed, base: state.baseline?.fingerprint, label: t("toast.imported") });
   setState({ dialog: null, page: 0 });
 }
 
 // ------------------------------------------------------------------ edits
 
+let sortConfirmed = false;
+
 // A draft change like any other: the change list shows the moves and nothing
 // reaches the phone until Apply. The server sorts so the same code serves the CLI.
-export async function sortAZ() {
+export async function sortAZ({ confirmed = false } = {}) {
   const state = getState();
   if (!state.draft || state.drag) return;
+  // Hidden pages look like any other here, and sorting deals their apps out over all pages.
+  if (!confirmed && !sortConfirmed && state.draft.pages.filter((page) => page.length).length > 1) {
+    setState({ dialog: { kind: "confirm-sort" }, menu: null });
+    return;
+  }
+  sortConfirmed = true;
+  setState({ dialog: null });
   try {
     const { layout } = await post("/api/sort", { layout: ops.toLayout(state.draft) });
     commit(ops.fromView(layout), { label: t("toast.sorted") });

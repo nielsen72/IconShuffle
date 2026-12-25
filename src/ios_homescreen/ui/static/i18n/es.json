@@ -174,6 +174,7 @@
   "apply.to_home": { "one": "1 app pasa a la pantalla de inicio.", "many": "{count} apps pasan a la pantalla de inicio.", "other": "{count} apps pasan a la pantalla de inicio." },
   "apply.to_library": { "one": "1 app va a la Biblioteca de apps y sigue instalada.", "many": "{count} apps van a la Biblioteca de apps y siguen instaladas.", "other": "{count} apps van a la Biblioteca de apps y siguen instaladas." },
   "apply.removed_warning": { "one": "Después de aplicar, la única forma de recuperar este widget es volver a añadirlo en el iPhone o restaurar la copia.", "many": "Después de aplicar, la única forma de recuperar estos widgets es volver a añadirlos en el iPhone o restaurar la copia.", "other": "Después de aplicar, la única forma de recuperar estos widgets es volver a añadirlos en el iPhone o restaurar la copia." },
+  "apply.crowded": "Página {page}: los widgets y los iconos no caben en este orden. Puede que el iPhone los mueva o que se deshaga la escritura. Ayuda poner los widgets al principio de la página.",
   "apply.widgets_note": "Los widgets en los que elegiste qué mostrar pueden volver a su opción predeterminada tras la escritura.",
   "apply.gaps_note": "Los huecos vacíos entre iconos no se conservan y las páginas ocultas vuelven a verse: el iPhone no informa de ninguna de las dos cosas, así que una escritura no puede mantenerlas.",
   "apply.safety_backup": "Copia",
@@ -201,6 +202,7 @@
   "job.nothing_written": "No se escribió nada, salvo que los pasos de arriba digan lo contrario.",
   "job.reread_failed": "Falló la lectura posterior del teléfono: {reason}. Usa Leer del iPhone.",
   "job.apply_anyway": "Aplicar igualmente",
+  "job.anyway_changes": "Si aplicas igualmente, esto cambia respecto a cómo está el iPhone ahora:",
   "job.open_backups": "Abrir Copias",
   "job.working": "Trabajando...",
 
@@ -214,6 +216,13 @@
   "backups.items": { "one": "1 elemento", "many": "{count} elementos", "other": "{count} elementos" },
   "backups.ask": "¿Escribir esta copia en el teléfono?",
   "backups.restore_more": "Restaurar...",
+  "backups.checking": "Leyendo el iPhone para ver qué cambia...",
+  "backups.changes": "Restaurar esta copia cambia esto en el iPhone:",
+  "backups.unchanged": "El iPhone ya está como en esta copia.",
+  "backups.other_device": "Esta copia se hizo en otro iPhone: {device}.",
+  "backups.skipped": "Ya no están en el iPhone, así que se omiten: {names}.",
+  "backups.uncertain": "Puede que no vuelvan, porque ahora no están en la pantalla de inicio: {names}.",
+  "backups.kept": "Más recientes que la copia y solo se pueden quitar en el iPhone, así que se quedan al final: {names}.",
 
   "remove.button": "Quitar widget",
   "remove.title": "¿Quitar el widget {name}?",
@@ -228,6 +237,8 @@
   "reread.text": "Tus cambios no se han aplicado. Al leer el teléfono se sustituyen por lo que hay en él ahora.",
   "reread.keep": "Seguir editando",
   "reread.discard": "Descartar y leer",
+  "sort.title": "¿Ordenar todas las páginas juntas?",
+  "sort.text": "Las apps cambian de página. Si tienes páginas ocultas en el iPhone, sus apps se mezclan con las visibles, porque IconShuffle no puede ver qué páginas están ocultas. Volver a ocultar la página después no lo deshace. No se escribe nada hasta que pulses Aplicar.",
 
   "import.label": "Importar distribución",
   "import.title": { "one": "A {file} le falta 1 widget", "many": "A {file} le faltan {count} widgets", "other": "A {file} le faltan {count} widgets" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "No se pudo leer ese archivo.",
   "toast.imported": "Archivo de distribución importado.",
   "toast.sorted": "Ordenado de la A a la Z.",
+  "toast.maybe_twice": "Puede que {name} ya tenga un icono en la pantalla de inicio: “{other}”. Míralo en el iPhone antes de aplicar, o podrías tener dos.",
   "toast.folders_made": { "one": "Apps agrupadas en 1 carpeta.", "other": "Apps agrupadas en {count} carpetas." },
   "toast.to_library": "{name} va a la Biblioteca de apps.",
   "toast.many_to_library": { "one": "1 app va a la Biblioteca de apps.", "other": "{count} apps van a la Biblioteca de apps." },
@@ -435,6 +447,15 @@
     "Alguien movió cosas en el teléfono después de la última lectura, así que no se escribió nada.",
     "Vuelve a leer del iPhone (perderás los cambios hechos aquí) o aplica igualmente para sobrescribir la distribución actual del teléfono."
   ],
+  "error.restore_changed.title": "La pantalla de inicio cambió en el iPhone",
+  "error.restore_changed.steps": [
+    "Cambió después de mostrarte lo que cambia la copia, así que no se escribió nada.",
+    "Abre Copias y vuelve a elegir la copia para ver la nueva lista."
+  ],
+  "error.device_changed.title": "Hay otro iPhone conectado",
+  "error.device_changed.steps": [
+    "Conecta el iPhone que leíste antes o lee primero este."
+  ],
   "error.showcase.title": "El modo escaparate no escribe",
   "error.showcase.steps": [
     "Inicia el editor sin --showcase para cambiar el teléfono."
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "El dispositivo no confirmó la escritura. Eso solo no es un error; comprobando.",
   "event.widgets_reflowed": "iOS movió widgets dentro de su página para mantenerla compacta: {names}.",
   "event.webclips_added": "iOS puso en la pantalla de inicio clips web que antes no mostraba: {names}.",
+  "event.restore_skipped": "Ya no están en el iPhone, así que se omiten: {names}.",
+  "event.restore_kept": "Más recientes que la copia y solo se pueden quitar en el iPhone, así que se quedan al final: {names}.",
   "event.verifying": "Volviendo a leer la distribución para comprobarla...",
   "event.verified": "Distribución comprobada.",
   "event.rolling_back": "No se pudo comprobar la nueva distribución. Volviendo a la copia...",

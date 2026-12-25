@@ -210,7 +210,8 @@ not make that up.
 
 Apply asks for confirmation, then runs the same steps as `push`: backup, write, read back,
 roll back if it does not match. The progress and the result show in the page. Backups lists
-the automatic backups and restores one the same way. Import and Export load and save the
+the automatic backups; choosing one reads the phone and lists what it would change, and
+restores it the same way once you confirm. Import and Export load and save the
 TOML layout file, so you can switch between the editor and a text editor; an exported file
 works with `check` and `push`.
 
@@ -248,6 +249,10 @@ this tool was being built. The design works around both.
    pymobiledevice3's `set_icon_state` waits for that reply forever. IconShuffle sends the
    request itself with a time limit and treats a missing reply as "unknown". The proof is a
    fresh read of the phone that matches the plan.
+
+A backup can be older than the phone's apps. `restore` leaves out what is no longer on the
+iPhone and keeps web clips that are newer than the backup at the end of the last page, since a
+write cannot remove them. It names both.
 
 Every `push` and `restore` runs the same steps:
 

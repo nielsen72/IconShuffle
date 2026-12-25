@@ -147,6 +147,19 @@ _KNOWN: dict[str, tuple[str, list[str]]] = {
             "the phone's current layout.",
         ],
     ),
+    "restore_changed": (
+        "The home screen changed on the iPhone",
+        [
+            "It changed after you were shown what the backup changes, so nothing was written.",
+            "Open Backups and choose the backup again to see the new list.",
+        ],
+    ),
+    "device_changed": (
+        "A different iPhone is connected",
+        [
+            "Connect the iPhone you read before, or read this one from the phone first.",
+        ],
+    ),
     "showcase": (
         "Showcase mode does not write",
         ["Start the editor without --showcase to change the phone."],

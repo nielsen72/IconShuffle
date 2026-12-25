@@ -29,6 +29,8 @@ class FakeSpringBoard:
     * Items beyond 24 cells spill onto a new page.
     * Web clips and web apps that a write leaves out come back on a new last page
       (seen on iOS 27: a write cannot remove them).
+    * With ``strict``, apps that are not installed and web clips the phone does not have get
+      no icon.
     * Optionally the write never gets a reply, or is silently ignored.
     """
 
@@ -39,6 +41,7 @@ class FakeSpringBoard:
         *,
         no_reply: bool = False,
         ignore_writes: bool = False,
+        strict: bool = False,
         info: Mapping[str, Any] | None = None,
         wifi_enabled: bool = False,
         wallpaper: bytes | Exception | None = None,
@@ -48,6 +51,7 @@ class FakeSpringBoard:
         self._installed = deepcopy(dict(installed))
         self.no_reply = no_reply
         self.ignore_writes = ignore_writes
+        self.strict = strict
         self.writes: list[Any] = []
         self.reads = 0
         self.uninstalled: list[str] = []
@@ -128,6 +132,21 @@ class FakeSpringBoard:
             kept.append(item)
         return kept
 
+    def _possible(self, items: list[Any]) -> list[Any]:
+        here = {item_id(item) for item in iter_items(self._state) if not is_folder(item)}
+        kept = []
+        for item in items:
+            if is_folder(item):
+                pages = [page for page in map(self._possible, item["iconLists"]) if page]
+                if pages:
+                    kept.append({**item, "iconLists": pages})
+            elif item_kind(item) == "app":
+                if item_id(item) in self._installed:
+                    kept.append(item)
+            elif item_kind(item) == "widget" or item_id(item) in here:
+                kept.append(item)
+        return kept
+
     async def write_state(self, payload: Any) -> None:
         self.writes.append(deepcopy(payload))
         if not self.ignore_writes:
@@ -139,6 +158,9 @@ class FakeSpringBoard:
                 dock = deepcopy(payload.get("buttonBar", []))
                 pages = deepcopy(payload.get("iconLists", []))
                 ignored = set(payload.get("ignored", []) or [])
+            if self.strict:
+                dock, *pages = [self._possible(section) for section in [dock, *pages]]
+                pages = [page for page in pages if page]
             shown = visible_apps([dock, *pages])
             missing = [
                 ident

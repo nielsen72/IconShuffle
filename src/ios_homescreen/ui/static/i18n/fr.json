@@ -174,6 +174,7 @@
   "apply.to_home": { "one": "1 app arrive sur l'écran d'accueil.", "many": "{count} apps arrivent sur l'écran d'accueil.", "other": "{count} apps arrivent sur l'écran d'accueil." },
   "apply.to_library": { "one": "1 app va dans la Bibliothèque d'apps et reste installée.", "many": "{count} apps vont dans la Bibliothèque d'apps et restent installées.", "other": "{count} apps vont dans la Bibliothèque d'apps et restent installées." },
   "apply.removed_warning": { "one": "Une fois les modifications appliquées, le seul moyen de récupérer ce widget est de l'ajouter de nouveau sur l'iPhone ou de restaurer la sauvegarde.", "many": "Une fois les modifications appliquées, le seul moyen de récupérer ces widgets est de les ajouter de nouveau sur l'iPhone ou de restaurer la sauvegarde.", "other": "Une fois les modifications appliquées, le seul moyen de récupérer ces widgets est de les ajouter de nouveau sur l'iPhone ou de restaurer la sauvegarde." },
+  "apply.crowded": "Page {page} : les widgets et les icônes ne tiennent pas dans cet ordre. L'iPhone les déplacera peut-être, ou l'écriture sera annulée. Placer les widgets en premier sur la page aide.",
   "apply.widgets_note": "Les widgets dont vous avez choisi le contenu peuvent revenir à leur choix par défaut après l'écriture.",
   "apply.gaps_note": "Les espaces vides entre les icônes ne sont pas conservés et les pages masquées redeviennent visibles : l'iPhone ne signale ni les uns ni les autres, une écriture ne peut donc pas les garder.",
   "apply.safety_backup": "Sauvegarde",
@@ -201,6 +202,7 @@
   "job.nothing_written": "Rien n'a été écrit, sauf si les étapes ci-dessus l'indiquent.",
   "job.reread_failed": "La relecture du téléphone a échoué : {reason}. Utilisez « Relire l'iPhone ».",
   "job.apply_anyway": "Appliquer quand même",
+  "job.anyway_changes": "Si vous appliquez quand même, voici ce qui change par rapport à l'état actuel de l'iPhone :",
   "job.open_backups": "Ouvrir Sauvegardes",
   "job.working": "En cours…",
 
@@ -214,6 +216,13 @@
   "backups.items": { "one": "1 élément", "many": "{count} éléments", "other": "{count} éléments" },
   "backups.ask": "Écrire cette sauvegarde sur le téléphone ?",
   "backups.restore_more": "Restaurer…",
+  "backups.checking": "Lecture de l'iPhone pour voir ce qui change…",
+  "backups.changes": "Restaurer cette sauvegarde change ceci sur l'iPhone :",
+  "backups.unchanged": "L'iPhone correspond déjà à cette sauvegarde.",
+  "backups.other_device": "Cette sauvegarde vient d'un autre iPhone : {device}.",
+  "backups.skipped": "Plus sur l'iPhone, donc ignorés : {names}.",
+  "backups.uncertain": "Ne reviendront peut-être pas, car absents de l'écran d'accueil actuel : {names}.",
+  "backups.kept": "Plus récents que la sauvegarde et supprimables uniquement sur l'iPhone, donc gardés à la fin : {names}.",
 
   "remove.button": "Supprimer le widget",
   "remove.title": "Supprimer le widget {name} ?",
@@ -228,6 +237,8 @@
   "reread.text": "Vos modifications n'ont pas été appliquées. Relire le téléphone les remplace par ce qui s'y trouve maintenant.",
   "reread.keep": "Continuer",
   "reread.discard": "Abandonner et relire",
+  "sort.title": "Trier toutes les pages ensemble ?",
+  "sort.text": "Les apps changent de page. Si vous avez des pages masquées sur l'iPhone, leurs apps se mélangent aux visibles, car IconShuffle ne peut pas voir quelles pages sont masquées. Masquer de nouveau la page ensuite n'y change rien. Rien n'est écrit avant que vous n'appliquiez.",
 
   "import.label": "Importer une disposition",
   "import.title": { "one": "{file} omet 1 widget", "many": "{file} omet {count} widgets", "other": "{file} omet {count} widgets" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "Impossible de lire ce fichier.",
   "toast.imported": "Fichier de disposition importé.",
   "toast.sorted": "Trié de A à Z.",
+  "toast.maybe_twice": "{name} a peut-être déjà une icône sur l'écran d'accueil : « {other} ». Vérifiez sur l'iPhone avant d'appliquer, sinon vous risquez d'en avoir deux.",
   "toast.folders_made": { "one": "Apps rangées dans 1 dossier.", "other": "Apps rangées dans {count} dossiers." },
   "toast.to_library": "{name} va dans la Bibliothèque d'apps.",
   "toast.many_to_library": { "one": "1 app va dans la Bibliothèque d'apps.", "other": "{count} apps vont dans la Bibliothèque d'apps." },
@@ -435,6 +447,15 @@
     "Quelque chose a été déplacé sur le téléphone depuis la dernière lecture, donc rien n'a été écrit.",
     "Relisez l'iPhone (vos modifications ici seront perdues), ou appliquez quand même pour écraser la disposition actuelle du téléphone."
   ],
+  "error.restore_changed.title": "L'écran d'accueil a changé sur l'iPhone",
+  "error.restore_changed.steps": [
+    "Il a changé après l'affichage de ce que la sauvegarde modifie, donc rien n'a été écrit.",
+    "Ouvrez Sauvegardes et choisissez de nouveau la sauvegarde pour voir la nouvelle liste."
+  ],
+  "error.device_changed.title": "Un autre iPhone est connecté",
+  "error.device_changed.steps": [
+    "Connectez l'iPhone lu précédemment, ou lisez d'abord celui-ci."
+  ],
   "error.showcase.title": "Le mode vitrine n'écrit rien",
   "error.showcase.steps": [
     "Lancez l'éditeur sans --showcase pour modifier le téléphone."
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "L'appareil n'a pas confirmé l'écriture. Ce n'est pas une erreur en soi ; vérification en cours.",
   "event.widgets_reflowed": "iOS a déplacé des widgets dans leur page pour la garder compacte : {names}.",
   "event.webclips_added": "iOS a placé sur l'écran d'accueil des signets web qu'il n'affichait pas jusque-là : {names}.",
+  "event.restore_skipped": "Plus sur l'iPhone, donc ignorés : {names}.",
+  "event.restore_kept": "Plus récents que la sauvegarde et supprimables uniquement sur l'iPhone, donc gardés à la fin : {names}.",
   "event.verifying": "Relecture de la disposition pour vérification…",
   "event.verified": "Disposition vérifiée.",
   "event.rolling_back": "La nouvelle disposition n'a pas pu être vérifiée. Retour à la sauvegarde…",

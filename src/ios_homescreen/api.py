@@ -34,6 +34,7 @@ from .icons import IconCache, WallpaperCache, load_icons
 from .model import describe, describe_changes, to_document
 from .paths import cache_dir, data_dir
 from .planner import LayoutError, LayoutIssue, Plan, changes_between, load_layout, plan_layout
+from .restoring import RestoreTarget, fit_to_phone
 from .snapshots import load_pull, make_read, state_from_file
 from .sort import sort_state
 from .state import (
@@ -66,6 +67,7 @@ __all__ = [
     "LayoutError",
     "LayoutIssue",
     "Plan",
+    "RestoreTarget",
     "StateError",
     "Timing",
     "Transport",
@@ -84,6 +86,7 @@ __all__ = [
     "fetch_wallpaper",
     "find_backup",
     "find_pull",
+    "fit_to_phone",
     "list_backups",
     "load_backup",
     "load_layout",
@@ -165,19 +168,29 @@ async def restore(
     target: Any,
     *,
     backup_dir: Path,
+    expected: str | None = None,
     timing: Timing | None = None,
     on_event: EventSink = ignore,
 ) -> ApplyResult:
-    """Write a backup (list or dictionary form, see :func:`load_backup`) like push does."""
+    """Write a backup (list or dictionary form, see :func:`load_backup`) like push does.
+
+    What the iPhone no longer has is left out, and web clips newer than the backup stay
+    (see :func:`fit_to_phone`). Restoring is meant to overwrite, so a phone that changed is
+    fine, unless ``expected`` holds the fingerprint of the layout a person was shown the
+    changes from: then a different layout stops the write.
+    """
     validate_backup(target)
-    # A backup has no source fingerprint: restoring is meant to overwrite.
+    payload = to_payload(target)
+    if expected is not None:
+        payload[PLAN_META_KEY] = {"source_fingerprint": expected}
     return await apply_state(
         device,
-        to_payload(target),
+        payload,
         backup_dir=backup_dir,
-        force=True,
+        force=expected is None,
         timing=timing,
         on_event=on_event,
+        fit=fit_to_phone,
     )
 
 

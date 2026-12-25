@@ -174,6 +174,7 @@
   "apply.to_home": { "one": "1 App kommt auf den Home-Bildschirm.", "other": "{count} Apps kommen auf den Home-Bildschirm." },
   "apply.to_library": { "one": "1 App kommt in die App-Mediathek und bleibt installiert.", "other": "{count} Apps kommen in die App-Mediathek und bleiben installiert." },
   "apply.removed_warning": { "one": "Nach dem Anwenden bekommst du dieses Widget nur zurück, wenn du es auf dem iPhone neu hinzufügst oder das Backup wiederherstellst.", "other": "Nach dem Anwenden bekommst du diese Widgets nur zurück, wenn du sie auf dem iPhone neu hinzufügst oder das Backup wiederherstellst." },
+  "apply.crowded": "Seite {page}: Widgets und Symbole passen in dieser Reihenfolge nicht. Das iPhone verschiebt sie vielleicht, oder das Schreiben wird zurückgesetzt. Es hilft, die Widgets an den Anfang der Seite zu setzen.",
   "apply.widgets_note": "Widgets, bei denen du den Inhalt ausgewählt hast, können nach dem Schreiben auf ihre Standardauswahl zurückfallen.",
   "apply.gaps_note": "Lücken zwischen Icons bleiben nicht erhalten, und ausgeblendete Seiten werden wieder sichtbar: Das iPhone meldet beides nicht, also kann ein Schreibvorgang es nicht bewahren.",
   "apply.safety_backup": "Backup",
@@ -201,6 +202,7 @@
   "job.nothing_written": "Es wurde nichts geschrieben, außer die Schritte oben sagen etwas anderes.",
   "job.reread_failed": "Das iPhone konnte danach nicht gelesen werden: {reason}. Nutze „Neu einlesen“.",
   "job.apply_anyway": "Trotzdem anwenden",
+  "job.anyway_changes": "Wenn du trotzdem anwendest, ändert sich gegenüber dem aktuellen Stand des iPhones Folgendes:",
   "job.open_backups": "Backups öffnen",
   "job.working": "Wird ausgeführt ...",
 
@@ -214,6 +216,13 @@
   "backups.items": { "one": "1 Objekt", "other": "{count} Objekte" },
   "backups.ask": "Dieses Backup aufs iPhone schreiben?",
   "backups.restore_more": "Wiederherstellen ...",
+  "backups.checking": "iPhone wird eingelesen, um die Änderungen zu zeigen...",
+  "backups.changes": "Dieses Backup ändert auf dem iPhone Folgendes:",
+  "backups.unchanged": "Das iPhone sieht bereits so aus wie in diesem Backup.",
+  "backups.other_device": "Dieses Backup stammt von einem anderen iPhone: {device}.",
+  "backups.skipped": "Nicht mehr auf dem iPhone und daher ausgelassen: {names}.",
+  "backups.uncertain": "Kommen vielleicht nicht zurück, weil sie jetzt nicht auf dem Home-Bildschirm sind: {names}.",
+  "backups.kept": "Neuer als das Backup und nur auf dem iPhone löschbar, daher am Ende behalten: {names}.",
 
   "remove.button": "Widget entfernen",
   "remove.title": "Widget {name} entfernen?",
@@ -228,6 +237,8 @@
   "reread.text": "Deine Änderungen wurden noch nicht angewendet. Beim Einlesen werden sie durch den aktuellen Stand des iPhones ersetzt.",
   "reread.keep": "Weiter bearbeiten",
   "reread.discard": "Verwerfen und einlesen",
+  "sort.title": "Alle Seiten zusammen sortieren?",
+  "sort.text": "Apps wechseln dabei die Seite. Hast du auf dem iPhone ausgeblendete Seiten, mischen sich deren Apps unter die sichtbaren, denn IconShuffle kann nicht erkennen, welche Seiten ausgeblendet sind. Die Seite danach wieder auszublenden, macht das nicht rückgängig. Bis du auf Anwenden klickst, wird nichts geschrieben.",
 
   "import.label": "Layout importieren",
   "import.title": { "one": "In {file} fehlt 1 Widget", "other": "In {file} fehlen {count} Widgets" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "Die Datei konnte nicht gelesen werden.",
   "toast.imported": "Layoutdatei importiert.",
   "toast.sorted": "Von A bis Z sortiert.",
+  "toast.maybe_twice": "{name} hat vielleicht schon ein Symbol auf dem Home-Bildschirm: „{other}“. Sieh vor dem Anwenden auf dem iPhone nach, sonst hast du eventuell zwei.",
   "toast.folders_made": { "one": "Apps in 1 Ordner einsortiert.", "other": "Apps in {count} Ordner einsortiert." },
   "toast.to_library": "{name} kommt in die App-Mediathek.",
   "toast.many_to_library": { "one": "1 App kommt in die App-Mediathek.", "other": "{count} Apps kommen in die App-Mediathek." },
@@ -435,6 +447,15 @@
     "Seit dem letzten Einlesen wurde auf dem iPhone etwas verschoben, deshalb wurde nichts geschrieben.",
     "Lies das iPhone neu ein (deine Änderungen hier gehen verloren) oder wende trotzdem an, um das aktuelle Layout auf dem iPhone zu überschreiben."
   ],
+  "error.restore_changed.title": "Der Home-Bildschirm wurde auf dem iPhone geändert",
+  "error.restore_changed.steps": [
+    "Er wurde geändert, nachdem dir die Änderungen des Backups gezeigt wurden, deshalb wurde nichts geschrieben.",
+    "Öffne Backups und wähle das Backup erneut, um die neue Liste zu sehen."
+  ],
+  "error.device_changed.title": "Ein anderes iPhone ist verbunden",
+  "error.device_changed.steps": [
+    "Verbinde das zuvor eingelesene iPhone oder lies zuerst dieses ein."
+  ],
   "error.showcase.title": "Im Showcase-Modus wird nicht geschrieben",
   "error.showcase.steps": [
     "Starte den Editor ohne --showcase, um das iPhone zu ändern."
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "Das Gerät hat das Schreiben nicht bestätigt. Das allein ist kein Fehler; es wird geprüft.",
   "event.widgets_reflowed": "iOS hat Widgets innerhalb ihrer Seite verschoben, damit sie lückenlos bleibt: {names}.",
   "event.webclips_added": "iOS hat Webclips auf den Home-Bildschirm gelegt, die es vorher nicht gezeigt hat: {names}.",
+  "event.restore_skipped": "Nicht mehr auf dem iPhone und daher ausgelassen: {names}.",
+  "event.restore_kept": "Neuer als das Backup und nur auf dem iPhone löschbar, daher am Ende behalten: {names}.",
   "event.verifying": "Layout wird zur Prüfung erneut gelesen ...",
   "event.verified": "Layout geprüft.",
   "event.rolling_back": "Das neue Layout konnte nicht geprüft werden. Das Backup wird zurückgeschrieben ...",

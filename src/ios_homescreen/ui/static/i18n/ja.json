@@ -174,6 +174,7 @@
   "apply.to_home": { "other": "{count}個のAppがホーム画面に追加されます。" },
   "apply.to_library": { "other": "{count}個のAppがAppライブラリに移動します。Appは削除されません。" },
   "apply.removed_warning": { "other": "適用後に削除したウィジェットを戻すには、iPhoneで追加し直すか、バックアップを復元するしかありません。" },
+  "apply.crowded": "{page}ページ目：ウィジェットとアイコンがこの順番では収まりません。iPhoneが位置を変えるか、書き込みが元に戻されることがあります。ウィジェットをページの先頭に移すと収まりやすくなります。",
   "apply.widgets_note": "表示内容を選んで設定したウィジェットは、書き込み後に初期設定に戻ることがあります。",
   "apply.gaps_note": "アイコン間の空きは保持されず、非表示のページは再び表示されます。iPhoneがどちらの情報も返さないため、書き込みで保持できません。",
   "apply.safety_backup": "バックアップ",
@@ -201,6 +202,7 @@
   "job.nothing_written": "上の手順に記載がない限り、何も書き込まれていません。",
   "job.reread_failed": "書き込み後のiPhoneの読み込みに失敗しました：{reason}。「iPhoneから読み込む」を使ってください。",
   "job.apply_anyway": "このまま適用",
+  "job.anyway_changes": "このまま適用すると、現在のiPhoneから次の点が変わります：",
   "job.open_backups": "バックアップを開く",
   "job.working": "処理中…",
 
@@ -214,6 +216,13 @@
   "backups.items": { "other": "{count}個" },
   "backups.ask": "このバックアップをiPhoneに書き込みますか?",
   "backups.restore_more": "復元…",
+  "backups.checking": "変更点を確認するためiPhoneを読み込んでいます…",
+  "backups.changes": "このバックアップを復元すると、iPhoneで次の点が変わります：",
+  "backups.unchanged": "iPhoneはすでにこのバックアップと同じ状態です。",
+  "backups.other_device": "このバックアップは別のiPhoneで作成されました：{device}。",
+  "backups.skipped": "iPhoneにもうないため、除外します：{names}。",
+  "backups.uncertain": "現在ホーム画面にないため、戻らない可能性があります：{names}。",
+  "backups.kept": "バックアップより新しく、iPhoneでしか削除できないため、最後に残します：{names}。",
 
   "remove.button": "ウィジェットを削除",
   "remove.title": "「{name}」ウィジェットを削除しますか?",
@@ -228,6 +237,8 @@
   "reread.text": "変更はまだ適用されていません。読み込み直すと、現在のiPhoneの状態に置き換わります。",
   "reread.keep": "編集を続ける",
   "reread.discard": "破棄して読み込む",
+  "sort.title": "すべてのページをまとめて並べ替えますか？",
+  "sort.text": "アプリがページをまたいで移動します。iPhoneに非表示のページがある場合、IconShuffleにはどのページが非表示か分からないため、そのアプリも表示中のページに混ざります。後でページを非表示に戻しても元には戻りません。適用するまで何も書き込まれません。",
 
   "import.label": "配置を読み込む",
   "import.title": { "other": "{file}には{count}個のウィジェットが含まれていません" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "ファイルを読み込めませんでした。",
   "toast.imported": "配置ファイルを読み込みました。",
   "toast.sorted": "名前順に並べました。",
+  "toast.maybe_twice": "「{name}」のアイコンはすでにホーム画面にあるかもしれません：「{other}」。適用する前にiPhoneで確認してください。2つになる可能性があります。",
   "toast.folders_made": { "other": "Appを{count}個のフォルダにまとめました。" },
   "toast.to_library": "「{name}」をAppライブラリに移動します。",
   "toast.many_to_library": { "other": "{count}個のAppをAppライブラリに移動します。" },
@@ -435,6 +447,15 @@
     "前回の読み込みの後にiPhone上で配置が変わったため、何も書き込んでいません。",
     "iPhoneからもう一度読み込む（ここでの編集内容は失われます）か、このまま適用してiPhoneの現在の配置を上書きしてください。"
   ],
+  "error.restore_changed.title": "iPhoneでホーム画面が変更されました",
+  "error.restore_changed.steps": [
+    "バックアップによる変更点を表示した後に変わったため、何も書き込んでいません。",
+    "「バックアップ」を開き、もう一度バックアップを選んで新しい一覧を確認してください。"
+  ],
+  "error.device_changed.title": "別のiPhoneが接続されています",
+  "error.device_changed.steps": [
+    "前に読み込んだiPhoneを接続するか、先にこのiPhoneを読み込んでください。"
+  ],
   "error.showcase.title": "ショーケースモードでは書き込みません",
   "error.showcase.steps": [
     "iPhoneを変更するには、--showcaseを付けずにエディタを起動してください。"
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "デバイスから書き込みの確認がありませんでした。それだけではエラーではありません。確認しています。",
   "event.widgets_reflowed": "iOSがページを詰めるため、ページ内でウィジェットを移動しました：{names}",
   "event.webclips_added": "iOSが、これまで表示していなかったWebクリップをホーム画面に追加しました：{names}",
+  "event.restore_skipped": "iPhoneにもうないため、除外します：{names}。",
+  "event.restore_kept": "バックアップより新しく、iPhoneでしか削除できないため、最後に残します：{names}。",
   "event.verifying": "確認のため配置を読み込み直しています…",
   "event.verified": "配置を確認しました。",
   "event.rolling_back": "新しい配置を確認できませんでした。バックアップに戻しています…",

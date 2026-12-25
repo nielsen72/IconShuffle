@@ -459,4 +459,4 @@ def test_every_job_the_page_follows_ends_in_the_servers_state():
     assert actions.count("await follow(") == 1
     assert "await follow(" in settle
     assert "await reload(" in settle
-    assert actions.count("await settle(") == 5  # boot, read, apply, restore, delete
+    assert actions.count("await settle(") == 6  # boot, read, apply, preview, restore, delete
