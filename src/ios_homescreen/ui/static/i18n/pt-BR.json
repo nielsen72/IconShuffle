@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "Mostrar no telefone",
   "library.show_label": "Mostrar {name} no telefone: {where}",
+  "library.icons": { "one": "1 ícone", "other": "{count} ícones" },
+  "library.icons_title": "Este app tem mais de um ícone na tela de início",
   "library.none_home": "Nenhum app na Tela de Início.",
 
   "status.usb": "Conectado por USB.",
@@ -99,6 +101,8 @@
   "badge.offloaded": "Desinstalado: o app não está no celular, só o ícone",
   "badge.webclip": "Clipe da web",
   "badge.webapp": "App web",
+  "badge.extra_icon": "Ícone extra: {name} está mais de uma vez na tela de início",
+  "item.extra_icon": "{name} (ícone extra)",
 
   "widget.small": "Widget pequeno",
   "widget.medium": "Widget médio",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name} corresponde a vários apps; o layout precisa usar o bundle id.",
   "issue.not_removable.webclip": "Não dá para remover {name} daqui: o iPhone coloca os clipes da web de volta. Apague no iPhone (toque e segure, depois Apagar Favorito) e leia de novo.",
   "issue.not_removable.webapp": "Não dá para remover {name} daqui: o iPhone coloca os apps web de volta. Apague no iPhone (toque e segure, depois apague) e leia de novo.",
+  "issue.not_removable.extra_icon": "Não dá para remover {name} daqui: o iPhone coloca os ícones extras de volta. No iPhone, toque e segure o ícone, escolha Remover App e depois Remover da Tela de Início. Então leia de novo.",
   "issue.removal_not_allowed": "Remover {names} precisa da sua confirmação.",
   "issue.invalid_toml": "O arquivo não é um TOML válido: {detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "Remover widget...",
   "menu.why_webclip": "Por que não consigo remover este clipe da web?",
   "menu.why_webapp": "Por que não consigo remover este app web?",
+  "menu.why_extra_icon": "Por que não consigo remover este ícone extra?",
   "menu.add_to_page": "Adicionar à página {page}",
   "menu.add_to_dock": "Adicionar ao Dock",
   "menu.delete": "Apagar do iPhone…",

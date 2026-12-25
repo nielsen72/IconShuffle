@@ -10,6 +10,7 @@ import { MAX_PAGES } from "./layout.js";
 import { FOLDABLE, REMOVABLE, STUCK, allItems, blockReason, locate, removeAll, removeId, tidyFolders } from "./ops.js";
 import { renderCode } from "./phone.js";
 import { getState, setState, useStore } from "./store.js";
+import { itemName } from "./visuals.js";
 
 function close() {
   setState({ dialog: null });
@@ -400,7 +401,7 @@ function menuEntries(item, fromLibrary = false) {
   if (item.type === "folder") entries.push({ label: t("menu.folder_to_library"), run: () => actions.sendAway(item) });
   if (REMOVABLE.has(item.type)) entries.push({ label: t("menu.remove_widget"), danger: true, run: () => actions.sendAway(item) });
   if (STUCK.has(item.type)) {
-    entries.push({ label: t(item.type === "webapp" ? "menu.why_webapp" : "menu.why_webclip"), run: () => actions.sendAway(item) });
+    entries.push({ label: t(item.extra_icon ? "menu.why_extra_icon" : item.type === "webapp" ? "menu.why_webapp" : "menu.why_webclip"), run: () => actions.sendAway(item) });
   }
   return [...entries, ...deleteEntry(item)];
 }
@@ -471,7 +472,7 @@ export function ContextMenu() {
   const entries = many ? manyEntries(picked) : menuEntries(menu.item, menu.fromLibrary);
   const style = { left: `${(position || menu).x}px`, top: `${(position || menu).y}px`, visibility: position ? "visible" : "hidden" };
   return html`<div class="menu" role="menu" ref=${box} style=${style}>
-    <div class="menu-title">${many ? t("select.count", { count: picked.length }) : menu.item.name}</div>
+    <div class="menu-title">${many ? t("select.count", { count: picked.length }) : itemName(menu.item)}</div>
     ${entries.map((entry) =>
       entry.separator
         ? html`<div class="menu-sep"></div>`

@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "Show on the phone",
   "library.show_label": "Show {name} on the phone: {where}",
+  "library.icons": { "one": "1 icon", "other": "{count} icons" },
+  "library.icons_title": "This app has more than one icon on the home screen",
   "library.none_home": "No apps on the Home Screen.",
 
   "status.usb": "Connected over USB.",
@@ -99,6 +101,8 @@
   "badge.offloaded": "Offloaded: the app is not on the phone, only its icon",
   "badge.webclip": "Web clip",
   "badge.webapp": "Web app",
+  "badge.extra_icon": "Extra icon: {name} is on the home screen more than once",
+  "item.extra_icon": "{name} (extra icon)",
 
   "widget.small": "Small widget",
   "widget.medium": "Medium widget",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name} matches several apps; the layout must use the bundle id.",
   "issue.not_removable.webclip": "{name} can't be removed from here: the iPhone puts web clips back. Delete it on the iPhone (touch and hold it, then Delete Bookmark), then read again.",
   "issue.not_removable.webapp": "{name} can't be removed from here: the iPhone puts web apps back. Delete it on the iPhone (touch and hold it, then delete it), then read again.",
+  "issue.not_removable.extra_icon": "{name} can't be removed from here: the iPhone puts extra icons back. On the iPhone, touch and hold the icon, choose Remove App, then Remove from Home Screen. Then read again.",
   "issue.removal_not_allowed": "Removing {names} needs your confirmation.",
   "issue.invalid_toml": "The file is not valid TOML: {detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "Remove widget...",
   "menu.why_webclip": "Why can't I remove this web clip?",
   "menu.why_webapp": "Why can't I remove this web app?",
+  "menu.why_extra_icon": "Why can't I remove this extra icon?",
   "menu.add_to_page": "Add to page {page}",
   "menu.add_to_dock": "Add to the dock",
   "menu.delete": "Delete from iPhone…",

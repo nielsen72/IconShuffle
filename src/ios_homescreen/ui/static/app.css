@@ -1338,6 +1338,11 @@ body:has(.lib-resize.is-active) {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
 }
 
+/* A second icon of an app that is already there. */
+.badge-extra {
+  background: #a85b00;
+}
+
 .badge svg {
   width: 14px;
   height: 14px;

@@ -8,6 +8,7 @@ import { t } from "./i18n.js";
 import { apiErrorText, refusalText } from "./messages.js";
 import * as ops from "./ops.js";
 import { getState, initState, setState } from "./store.js";
+import { itemName } from "./visuals.js";
 
 const HISTORY_LIMIT = 200;
 
@@ -48,9 +49,9 @@ initState({
 export function nameOf(id) {
   const state = getState();
   const found = state.draft && ops.allItems(state.draft).find((item) => item.id === id);
-  if (found) return found.name;
+  if (found) return itemName(found);
   const inBaseline = state.baseline && ops.allItems(ops.fromView(state.baseline)).find((x) => x.id === id);
-  if (inBaseline) return inBaseline.name;
+  if (inBaseline) return itemName(inBaseline);
   return state.apps.find((app) => app.id === id)?.name || id;
 }
 
@@ -71,7 +72,7 @@ function explain(problem) {
 }
 
 function stuckHint(item) {
-  showProblem({ code: "not_removable", details: { id: item.id, kind: item.type, name: item.name } });
+  showProblem({ code: "not_removable", details: { id: item.id, kind: item.type, extra_icon: Boolean(item.extra_icon), name: itemName(item) } });
 }
 
 function clampPage(page, draft) {
@@ -415,7 +416,8 @@ export function askDelete(app) {
 
 // A deleted app leaves the draft and its undo history, so no step can bring it back.
 function forgetApp(id) {
-  const drop = (draft) => ops.tidyFolders(ops.removeId(draft, id).draft);
+  // Its extra icons go with it.
+  const drop = (draft) => ops.tidyFolders(ops.removeAll(draft, ops.allItems(draft).filter((item) => ops.appOf(item) === id)));
   const step = (entry) => ({ ...entry, draft: drop(entry.draft) });
   const state = getState();
   if (!state.draft) return;
@@ -681,7 +683,7 @@ export function sendAway(item) {
   if (item.type === "folder") {
     const stuck = item.pages.flat().find((x) => ops.STUCK.has(x.type));
     if (stuck) {
-      toast(t("toast.folder_stuck", { folder: item.name, name: stuck.name }), { tone: "warning", duration: 7000 });
+      toast(t("toast.folder_stuck", { folder: item.name, name: itemName(stuck) }), { tone: "warning", duration: 7000 });
       return;
     }
     return commit(ops.removeId(getState().draft, item.id).draft, {

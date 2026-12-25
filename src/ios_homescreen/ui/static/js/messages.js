@@ -3,6 +3,8 @@
 
 import { has, joinList, language, t, tList } from "./i18n.js";
 import { rowCol } from "./layout.js";
+import { allItems } from "./ops.js";
+import { itemName } from "./visuals.js";
 
 const quote = (text) => t("quote", { text });
 
@@ -59,7 +61,7 @@ export function issueText(issue, nameOf = (id) => id) {
     case "ambiguous_name":
       return t("issue.ambiguous_name", { name: quote(d.name) });
     case "not_removable": {
-      const kind = d.kind === "webapp" ? "webapp" : "webclip";
+      const kind = d.extra_icon ? "extra_icon" : d.kind === "webapp" ? "webapp" : "webclip";
       return t(`issue.not_removable.${kind}`, { name: quote(d.name || nameOf(d.id)) });
     }
     case "removal_not_allowed": {
@@ -95,7 +97,8 @@ export function describeChange(change, draft) {
   const pageIndex = (page) => nonEmpty[page - 1] ?? null;
   const to = () => destination(change.to, change.id, draft, pageIndex);
   const kind = kindName(change.type);
-  const name = change.name || kind[0].toLocaleUpperCase() + kind.slice(1);
+  const extra = allItems(draft).find((item) => item.id === change.id && item.extra_of);
+  const name = (extra && itemName(extra)) || change.name || kind[0].toLocaleUpperCase() + kind.slice(1);
   switch (change.kind) {
     case "added":
       if (change.type && change.type !== "app") return { title: name, detail: t("change.added", { where: to() }), tone: "add" };

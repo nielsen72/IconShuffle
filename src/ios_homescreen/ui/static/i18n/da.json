@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "Vis på telefonen",
   "library.show_label": "Vis {name} på telefonen: {where}",
+  "library.icons": { "one": "1 ikon", "other": "{count} ikoner" },
+  "library.icons_title": "Denne app har mere end ét ikon på hjemmeskærmen",
   "library.none_home": "Ingen apps på hjemmeskærmen.",
 
   "status.usb": "Forbundet via USB.",
@@ -99,6 +101,8 @@
   "badge.offloaded": "Appen er fjernet fra telefonen; kun ikonet er tilbage",
   "badge.webclip": "Webklip",
   "badge.webapp": "Webapp",
+  "badge.extra_icon": "Ekstra ikon: {name} ligger flere gange på hjemmeskærmen",
+  "item.extra_icon": "{name} (ekstra ikon)",
 
   "widget.small": "Lille widget",
   "widget.medium": "Mellemstor widget",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name} passer på flere apps; layoutet skal bruge appens bundle-id.",
   "issue.not_removable.webclip": "{name} kan ikke fjernes herfra: iPhonen sætter webklip tilbage. Slet det på iPhonen (hold fingeren på det, og vælg Slet bogmærke), og læs så igen.",
   "issue.not_removable.webapp": "{name} kan ikke fjernes herfra: iPhonen sætter webapps tilbage. Slet den på iPhonen (hold fingeren på den, og slet den), og læs så igen.",
+  "issue.not_removable.extra_icon": "{name} kan ikke fjernes herfra: iPhonen sætter ekstra ikoner tilbage. Hold fingeren på ikonet på iPhonen, vælg Fjern app og så Fjern fra hjemmeskærm. Læs derefter igen.",
   "issue.removal_not_allowed": "Du skal bekræfte, at du vil fjerne {names}.",
   "issue.invalid_toml": "Filen er ikke gyldig TOML: {detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "Fjern widget...",
   "menu.why_webclip": "Hvorfor kan jeg ikke fjerne dette webklip?",
   "menu.why_webapp": "Hvorfor kan jeg ikke fjerne denne webapp?",
+  "menu.why_extra_icon": "Hvorfor kan jeg ikke fjerne dette ekstra ikon?",
   "menu.add_to_page": "Føj til side {page}",
   "menu.add_to_dock": "Føj til Dock",
   "menu.delete": "Slet fra iPhone…",

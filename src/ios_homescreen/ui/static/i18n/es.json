@@ -59,6 +59,8 @@
   "library.where_folder": "{where} · {folder}",
   "library.show_title": "Mostrar en el teléfono",
   "library.show_label": "Mostrar {name} en el teléfono: {where}",
+  "library.icons": { "one": "1 icono", "other": "{count} iconos" },
+  "library.icons_title": "Esta app tiene más de un icono en la pantalla de inicio",
   "library.none_home": "No hay apps en la pantalla de inicio.",
 
   "status.usb": "Conectado por USB.",
@@ -99,6 +101,8 @@
   "badge.offloaded": "Desinstalada: la app no está en el teléfono, solo su icono",
   "badge.webclip": "Clip web",
   "badge.webapp": "App web",
+  "badge.extra_icon": "Icono adicional: {name} está más de una vez en la pantalla de inicio",
+  "item.extra_icon": "{name} (icono adicional)",
 
   "widget.small": "Widget pequeño",
   "widget.medium": "Widget mediano",
@@ -158,6 +162,7 @@
   "issue.ambiguous_name": "{name} coincide con varias apps; la distribución debe usar el bundle id.",
   "issue.not_removable.webclip": "{name} no se puede quitar desde aquí: el iPhone vuelve a poner los clips web. Bórralo en el iPhone (mantenlo pulsado y elige Eliminar marcador) y vuelve a leer.",
   "issue.not_removable.webapp": "{name} no se puede quitar desde aquí: el iPhone vuelve a poner las apps web. Bórrala en el iPhone (mantenla pulsada y elimínala) y vuelve a leer.",
+  "issue.not_removable.extra_icon": "{name} no se puede quitar desde aquí: el iPhone vuelve a poner los iconos adicionales. En el iPhone, mantén pulsado el icono, elige Eliminar app y luego Eliminar de la pantalla de inicio. Después vuelve a leer.",
   "issue.removal_not_allowed": "Quitar {names} requiere tu confirmación.",
   "issue.invalid_toml": "El archivo no es TOML válido: {detail}",
 
@@ -276,6 +281,7 @@
   "menu.remove_widget": "Quitar widget...",
   "menu.why_webclip": "¿Por qué no puedo quitar este clip web?",
   "menu.why_webapp": "¿Por qué no puedo quitar esta app web?",
+  "menu.why_extra_icon": "¿Por qué no puedo quitar este icono adicional?",
   "menu.add_to_page": "Añadir a la página {page}",
   "menu.add_to_dock": "Añadir al Dock",
   "menu.delete": "Eliminar del iPhone…",

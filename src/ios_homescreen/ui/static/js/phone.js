@@ -12,7 +12,7 @@ import { displayed } from "./preview.js";
 import { t } from "./i18n.js";
 import { errorText, eventText, system } from "./messages.js";
 import { getState, setState, useStore } from "./store.js";
-import { Badge, Visual, widgetLabel } from "./visuals.js";
+import { Badge, Visual, itemName, widgetLabel } from "./visuals.js";
 
 const BEZEL = 13;
 const FRAME_W = L.SCREEN_W + BEZEL * 2;
@@ -56,8 +56,8 @@ function HomeItem({ item, box, where, inDock = false, merge = false }) {
       setState({ menu: { x: rect.right, y: rect.top, item } });
     }
   };
-  const label = item.type === "widget" ? widgetLabel(item) : item.name;
-  const title = item.type === "widget" ? t("phone.widget_label", { name: label }) : item.name;
+  const label = item.type === "widget" ? widgetLabel(item) : item.extra_of || item.name;
+  const title = item.type === "widget" ? t("phone.widget_label", { name: label }) : itemName(item);
   return html`<div
     class=${`item item-${item.type}${flash ? " is-flash" : ""}${selected ? " is-selected" : ""}${merge ? " is-merge" : ""}${inDock ? " in-dock" : ""}`}
     style=${style}
@@ -83,7 +83,7 @@ function HomeItem({ item, box, where, inDock = false, merge = false }) {
     <button
       class="minus"
       tabindex="-1"
-      aria-label=${t("phone.options", { name: item.name })}
+      aria-label=${t("phone.options", { name: itemName(item) })}
       onPointerDown=${(e) => e.stopPropagation()}
       onClick=${(e) => openMenu(e, item)}
     >

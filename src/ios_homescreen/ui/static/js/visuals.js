@@ -5,6 +5,7 @@ import { html } from "./html.js";
 import { useEffect, useState } from "preact/hooks";
 import { iconUrl } from "./api.js";
 import { t } from "./i18n.js";
+import { appIcons } from "./ops.js";
 import { getState } from "./store.js";
 
 function hash(text) {
@@ -67,12 +68,18 @@ const cloud = html`<svg viewBox="0 0 24 24" aria-hidden="true">
   <path d="M12 10.5v5m0 0-2-2m2 2 2-2" stroke="#1d2433" stroke-width="1.6" fill="none" stroke-linecap="round" />
 </svg>`;
 
+const copies = html`<svg viewBox="0 0 24 24" aria-hidden="true">
+  <rect x="4" y="4" width="11" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
+  <path d="M19 9.5v6.5a3 3 0 0 1-3 3H9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+</svg>`;
+
 export function ItemIcon({ item }) {
   if (item.type === "folder") return html`<${FolderIcon} item=${item} />`;
   if (item.type === "widget") {
     const shown = shownWidget(item);
     return html`<${Icon} id=${shown.app || item.id} name=${shown.name || item.name} />`;
   }
+  if (item.extra_of) return html`<${Icon} id=${item.app} name=${item.extra_of} />`;
   return html`<${Icon} id=${item.id} name=${item.name} kind=${item.type} dim=${item.offloaded} />`;
 }
 
@@ -87,10 +94,21 @@ export function FolderIcon({ item }) {
   </div>`;
 }
 
+// An item's name, for titles and messages: an extra icon says that it is one.
+export function itemName(item) {
+  return item.extra_of ? t("item.extra_icon", { name: item.extra_of }) : item.name;
+}
+
 // Badges for items that are not plain apps.
 export function Badge({ item }) {
   if (item.offloaded) return html`<span class="badge badge-cloud" title=${t("badge.offloaded")}>${cloud}</span>`;
   if (item.type === "webclip") return html`<span class="badge" title=${t("badge.webclip")}>${globe}</span>`;
+  if (item.extra_of) {
+    // On its own it is just the app's icon; next to another one it is a duplicate.
+    const { draft } = getState();
+    const twice = draft && (appIcons(draft).get(item.app) || []).length > 1;
+    return twice ? html`<span class="badge badge-extra" title=${t("badge.extra_icon", { name: item.extra_of })}>${copies}</span>` : null;
+  }
   if (item.type === "webapp" && !item.extra_icon) return html`<span class="badge" title=${t("badge.webapp")}>${globe}</span>`;
   return null;
 }
@@ -152,5 +170,5 @@ export function WidgetTile({ item }) {
 export function Visual({ item }) {
   if (item.type === "widget") return html`<${WidgetTile} item=${item} />`;
   if (item.type === "folder") return html`<${FolderIcon} item=${item} />`;
-  return html`<${Icon} id=${item.id} name=${item.name} kind=${item.type} dim=${item.offloaded} />`;
+  return html`<${ItemIcon} item=${item} />`;
 }
