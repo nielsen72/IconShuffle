@@ -211,7 +211,8 @@ de bunu uydurmuyor.
 
 Uygula önce onay ister, sonra `push` ile aynı adımlardan geçer: yedek, yazma, geri okuma,
 tutmazsa geri dönüş. İlerleme ve sonuç sayfada görünür. Yedekler, otomatik alınan yedekleri
-listeler ve birini aynı yolla geri yükler. İçe ve Dışa Aktar TOML düzen dosyasını yükler ve
+listeler; birini seçince telefonu okuyup nelerin değişeceğini gösterir ve onaylarsanız aynı
+yolla geri yükler. İçe ve Dışa Aktar TOML düzen dosyasını yükler ve
 kaydeder; düzenleyiciyle metin düzenleyicisi arasında gidip gelebilirsiniz. Dışa aktarılan
 dosya `check` ve `push` ile de çalışır.
 
@@ -250,6 +251,10 @@ bozdu; tasarım bu ikisinin etrafından dolaşıyor.
    vermiyor, pymobiledevice3'ün `set_icon_state` fonksiyonu da bu cevabı sonsuza kadar bekliyor.
    IconShuffle isteği kendisi, süre sınırıyla gönderir ve cevap gelmemesini "belirsiz" sayar.
    Kanıt, telefonun yeniden okunan düzeninin gönderilenle aynı çıkmasıdır.
+
+Bir yedek telefondaki uygulamalardan eski olabilir. `restore`, artık iPhone'da olmayanları
+atlar; yedekten yeni web kliplerini de son sayfanın sonunda tutar, çünkü bir yazma onları
+kaldıramaz. İkisini de adıyla söyler.
 
 Her `push` ve `restore` aynı adımlardan geçer:
 

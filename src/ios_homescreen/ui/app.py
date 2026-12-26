@@ -198,7 +198,13 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         try:
             data = await _body(request)
             layout, remove = _layout(data)
-            job = session.start_apply(layout, remove, force=bool(data.get("force", False)))
+            base = data.get("base")
+            job = session.start_apply(
+                layout,
+                remove,
+                force=bool(data.get("force", False)),
+                base=base if isinstance(base, str) else None,
+            )
         except Exception as exc:
             return _handle(exc)
         return JSONResponse({"job": job.to_dict()}, status_code=202)
@@ -246,7 +252,19 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
     async def restore(request: Request) -> Response:
         try:
             data = await _body(request)
-            job = session.start_restore(str(data.get("name", "")))
+            expected = data.get("expected")
+            job = session.start_restore(
+                str(data.get("name", "")),
+                expected=expected if isinstance(expected, str) else None,
+                other_device=bool(data.get("other_device", False)),
+            )
+        except Exception as exc:
+            return _handle(exc)
+        return JSONResponse({"job": job.to_dict()}, status_code=202)
+
+    async def preview_restore(request: Request) -> Response:
+        try:
+            job = session.start_restore_preview(str((await _body(request)).get("name", "")))
         except Exception as exc:
             return _handle(exc)
         return JSONResponse({"job": job.to_dict()}, status_code=202)
@@ -328,6 +346,7 @@ def create_app(session: Session, *, token: str, port: int) -> Any:
         Route("/api/job", job, methods=["GET"]),
         Route("/api/job/events", job_events, methods=["GET"]),
         Route("/api/backups", backups, methods=["GET"]),
+        Route("/api/backups/preview", preview_restore, methods=["POST"]),
         Route("/api/backups/restore", restore, methods=["POST"]),
         Route("/api/export", export, methods=["POST"]),
         Route("/api/import", import_, methods=["POST"]),

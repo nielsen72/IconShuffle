@@ -174,6 +174,7 @@
   "apply.to_home": { "one": "1 app kommer på hjemmeskærmen.", "other": "{count} apps kommer på hjemmeskærmen." },
   "apply.to_library": { "one": "1 app flyttes til app-biblioteket og forbliver installeret.", "other": "{count} apps flyttes til app-biblioteket og forbliver installeret." },
   "apply.removed_warning": { "one": "Når du har anvendt ændringerne, kan du kun få denne widget tilbage ved at tilføje den igen på iPhonen eller gendanne sikkerhedskopien.", "other": "Når du har anvendt ændringerne, kan du kun få disse widgets tilbage ved at tilføje dem igen på iPhonen eller gendanne sikkerhedskopien." },
+  "apply.crowded": "Side {page}: Widgets og ikoner kan ikke være der i denne rækkefølge. iPhonen flytter dem måske, eller skrivningen bliver rullet tilbage. Det hjælper at flytte widgets forrest på siden.",
   "apply.widgets_note": "Widgets, hvor du selv har valgt indholdet, kan gå tilbage til standardvalget efter skrivningen.",
   "apply.gaps_note": "Tomme pladser mellem ikoner bevares ikke, og skjulte sider bliver synlige igen: iPhonen oplyser ingen af delene, så de kan ikke bevares ved en skrivning.",
   "apply.safety_backup": "Sikkerhedskopiér",
@@ -201,6 +202,7 @@
   "job.nothing_written": "Intet er skrevet, medmindre trinnene ovenfor siger det.",
   "job.reread_failed": "Telefonen kunne ikke læses bagefter: {reason}. Brug Læs fra telefonen.",
   "job.apply_anyway": "Anvend alligevel",
+  "job.anyway_changes": "Hvis du anvender alligevel, ændres dette i forhold til telefonen, som den er nu:",
   "job.open_backups": "Åbn sikkerhedskopier",
   "job.working": "Arbejder...",
 
@@ -214,6 +216,13 @@
   "backups.items": { "one": "1 element", "other": "{count} elementer" },
   "backups.ask": "Vil du skrive denne sikkerhedskopi til telefonen?",
   "backups.restore_more": "Gendan...",
+  "backups.checking": "Læser telefonen for at se, hvad der ændres...",
+  "backups.changes": "Hvis du gendanner denne sikkerhedskopi, ændres dette på telefonen:",
+  "backups.unchanged": "Telefonen ser allerede ud som i denne sikkerhedskopi.",
+  "backups.other_device": "Denne sikkerhedskopi er lavet på en anden iPhone: {device}.",
+  "backups.skipped": "Findes ikke længere på iPhonen og udelades: {names}.",
+  "backups.uncertain": "Kommer måske ikke tilbage, fordi de ikke er på hjemmeskærmen nu: {names}.",
+  "backups.kept": "Nyere end sikkerhedskopien og kan kun fjernes på iPhonen, så de beholdes til sidst: {names}.",
 
   "remove.button": "Fjern widget",
   "remove.title": "Vil du fjerne widgetten {name}?",
@@ -228,6 +237,8 @@
   "reread.text": "Dine ændringer er ikke anvendt. Når telefonen læses, erstattes de af det, der er på den nu.",
   "reread.keep": "Fortsæt med at redigere",
   "reread.discard": "Kassér og læs",
+  "sort.title": "Vil du sortere alle sider samlet?",
+  "sort.text": "Apps flyttes mellem siderne. Har du skjulte sider på iPhonen, blandes deres apps ind i de synlige, for IconShuffle kan ikke se, hvilke sider der er skjult. Det hjælper ikke at skjule siden igen bagefter. Intet skrives, før du vælger Anvend.",
 
   "import.label": "Importer layout",
   "import.title": { "one": "{file} mangler 1 widget", "other": "{file} mangler {count} widgets" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "Filen kunne ikke læses.",
   "toast.imported": "Layoutfilen er importeret.",
   "toast.sorted": "Sorteret fra A til Z.",
+  "toast.maybe_twice": "{name} har måske allerede et ikon på hjemmeskærmen: “{other}”. Tjek telefonen, før du anvender, ellers kan du få to.",
   "toast.folders_made": { "one": "Apps er samlet i 1 mappe.", "other": "Apps er samlet i {count} mapper." },
   "toast.to_library": "{name} flyttes til app-biblioteket.",
   "toast.many_to_library": { "one": "1 app flyttes til app-biblioteket.", "other": "{count} apps flyttes til app-biblioteket." },
@@ -435,6 +447,15 @@
     "Nogen har flyttet ting på telefonen efter sidste læsning, så intet blev skrevet.",
     "Læs fra telefonen igen (dine ændringer her går tabt), eller anvend alligevel for at overskrive telefonens nuværende layout."
   ],
+  "error.restore_changed.title": "Hjemmeskærmen er ændret på iPhonen",
+  "error.restore_changed.steps": [
+    "Den blev ændret, efter at du fik vist, hvad sikkerhedskopien ændrer, så intet blev skrevet.",
+    "Åbn Sikkerhedskopier, og vælg kopien igen for at se den nye liste."
+  ],
+  "error.device_changed.title": "Der er tilsluttet en anden iPhone",
+  "error.device_changed.steps": [
+    "Tilslut den iPhone, du læste før, eller læs først fra denne telefon."
+  ],
   "error.showcase.title": "Fremvisningstilstand skriver ikke",
   "error.showcase.steps": [
     "Start editoren uden --showcase for at ændre telefonen."
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "Enheden bekræftede ikke skrivningen. Det er ikke i sig selv en fejl; kontrollerer.",
   "event.widgets_reflowed": "iOS flyttede widgets på deres side for at undgå huller: {names}.",
   "event.webclips_added": "iOS satte webklip på hjemmeskærmen, som ikke blev vist før: {names}.",
+  "event.restore_skipped": "Findes ikke længere på iPhonen og udelades: {names}.",
+  "event.restore_kept": "Nyere end sikkerhedskopien og kan kun fjernes på iPhonen, så de beholdes til sidst: {names}.",
   "event.verifying": "Læser layoutet igen for at kontrollere det...",
   "event.verified": "Layoutet er kontrolleret.",
   "event.rolling_back": "Det nye layout kunne ikke bekræftes. Ruller tilbage til sikkerhedskopien...",

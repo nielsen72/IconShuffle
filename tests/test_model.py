@@ -295,13 +295,39 @@ def test_the_own_icon_says_where_an_app_with_two_icons_is():
     assert [app["where"]["index"] for app in places if app["id"] == PHOTOS] == [3]
 
 
+BROWSER = "com.example.browser"
+
+
 def test_a_web_app_with_its_own_name_does_not_place_the_browser():
-    read = _extra_icon_read({**SECOND, "displayName": "Planner"})
+    item = {"bundleIdentifier": BROWSER, "displayIdentifier": "F7F9EBCE", "displayName": "Planner"}
+    read = _extra_icon_read(item)
+    read["apps"] = {"com.a": read["apps"]["com.a"], BROWSER: {"name": "Browser", "type": "User"}}
 
     view = describe(read)
 
-    assert [app["id"] for app in view["library"]] == [PHOTOS]
+    assert [app["id"] for app in view["library"]] == [BROWSER]
     assert "extra_of" not in view["pages"][0]["items"][1]
+
+
+def test_an_apple_app_named_in_the_phones_language_is_still_an_extra_icon():
+    view = describe(_extra_icon_read({**SECOND, "displayName": "Fotos"}))
+
+    assert view["library"] == []
+    assert view["pages"][0]["items"][1]["extra_of"] == "Photos"
+
+
+@pytest.mark.parametrize(("name", "extra"), [("Safari", True), ("Planner", False), (None, False)])
+def test_only_a_safari_item_named_safari_is_a_second_safari_icon(name, extra):
+    safari = "com.apple.mobilesafari"
+    item = {"bundleIdentifier": safari, "displayIdentifier": "F7F9EBCE", "iconType": "app"}
+    if name:
+        item["displayName"] = name
+    read = {"state": [[], [item]], "apps": {safari: {"name": "Safari", "type": "System"}}}
+
+    view = describe(read)
+
+    assert [app["id"] for app in view["library"]] == ([] if extra else [safari])
+    assert ("extra_of" in view["pages"][0]["items"][0]) is extra
 
 
 def test_leaving_out_an_extra_icon_says_how_to_remove_it():

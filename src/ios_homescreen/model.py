@@ -138,9 +138,10 @@ def _view(item: Any, apps: Mapping[str, Any], folder_no: list[int]) -> dict[str,
     else:  # webapp
         owner = str(data.get("bundleIdentifier"))
         view["app"] = owner
-        if is_extra_icon(data):
+        second = extra_icon_app(data, apps)
+        if second or is_extra_icon(data):
             view["extra_icon"] = True
-            if extra_icon_app(data, apps):
+            if second:
                 view["extra_of"] = _app_name(apps, owner)
             view["name"] = str(name or f"{_app_name(apps, owner)} (extra icon)")
         else:

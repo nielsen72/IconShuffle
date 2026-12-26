@@ -5,17 +5,19 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import sys
-from collections.abc import Awaitable, Iterator, Mapping
+from collections.abc import Awaitable, Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
 from .events import ERROR, WARNING, Event, EventSink, ignore
+from .restoring import RestoreTarget, without
 from .snapshots import make_backup, timestamp
 from .state import (
     PLAN_META_KEY,
     ReadBack,
     fingerprint,
+    is_folder,
     item_id,
     item_name,
     iter_items,
@@ -47,6 +49,9 @@ class HomeScreen(Protocol):
     async def installed_apps(self) -> dict[str, Any]: ...
 
     async def write_state(self, payload: dict[str, Any]) -> Any: ...
+
+
+Fit = Callable[[Any, Any, Mapping[str, Any]], RestoreTarget]
 
 
 @dataclass(frozen=True)
@@ -88,9 +93,15 @@ async def _timed(awaitable: Awaitable[Any], seconds: float, what: str) -> Any:
 
 
 async def _verify(
-    device: HomeScreen, target: Any, timing: Timing, before: Any
+    device: HomeScreen,
+    target: Any,
+    timing: Timing,
+    before: Any,
+    optional: Collection[str] = (),
 ) -> tuple[ReadBack, Any] | None:
-    """The first re-read that holds ``target`` and how it matched, or ``None``."""
+    """The first re-read that holds ``target`` and how it matched, or ``None``.
+
+    ``optional`` items may be missing from the re-read."""
     attempts = max(1, timing.verify_attempts)
     for attempt in range(attempts):
         if attempt > 0 and timing.verify_interval:
@@ -102,9 +113,16 @@ async def _verify(
             # without proof the caller rolls back.
             continue
         matched = match_readback(current, target, before=before)
+        if matched is None and optional:
+            missing = set(optional) - _ids(current)
+            matched = match_readback(current, without(target, missing), before=before)
         if matched is not None:
             return matched, current
     return None
+
+
+def _ids(state: Any) -> set[str]:
+    return {item_id(item) for item in iter_items(state) if not is_folder(item)}
 
 
 def _names(state: Any, ids: tuple[str, ...]) -> str:
@@ -176,17 +194,25 @@ async def apply_state(
     force: bool = False,
     timing: Timing | None = None,
     on_event: EventSink = ignore,
+    fit: Fit | None = None,
 ) -> ApplyResult:
     """Back up, write ``target`` safely, prove it by re-reading, roll back if needed.
 
     ``target`` is a plan payload (with a source fingerprint) or a plain state to restore.
     The backup records the layout as read and the device's ``info`` when it has one.
+    ``fit`` adapts an old layout to the read made here and the apps installed now.
     Raises :class:`WorkflowError` before anything is written if a precondition fails,
     including ``busy`` while another process writes with the same backup directory.
     """
     with write_lock(backup_dir):
         return await _apply_state(
-            device, target, backup_dir=backup_dir, force=force, timing=timing, on_event=on_event
+            device,
+            target,
+            backup_dir=backup_dir,
+            force=force,
+            timing=timing,
+            on_event=on_event,
+            fit=fit,
         )
 
 
@@ -198,6 +224,7 @@ async def _apply_state(
     force: bool,
     timing: Timing | None,
     on_event: EventSink,
+    fit: Fit | None,
 ) -> ApplyResult:
     timing = timing or Timing()
     events: list[Event] = []
@@ -227,6 +254,26 @@ async def _apply_state(
             "was written. Pull again, or push with --force to write anyway.",
             code="layout_changed",
         )
+
+    optional: tuple[str, ...] = ()
+    if fit is not None:
+        fitted = fit(target, current, installed)
+        target, optional = fitted.state, fitted.optional
+        if fitted.skipped:
+            emit(
+                "restore_skipped",
+                f"No longer on the iPhone, so left out: {', '.join(fitted.skipped)}.",
+                level=WARNING,
+                names=list(fitted.skipped),
+            )
+        if fitted.kept:
+            emit(
+                "restore_kept",
+                "Newer than the backup and only removable on the iPhone, so kept: "
+                f"{', '.join(fitted.kept)}.",
+                level=WARNING,
+                names=list(fitted.kept),
+            )
 
     emit("building", "Building the payload from the installed User and System apps...", 2)
     payload = safe_payload(dict(target), installed)
@@ -264,9 +311,18 @@ async def _apply_state(
             )
 
     emit("verifying", "Re-reading the layout to verify it...", 4)
-    verified = await _verify(device, payload, timing, current)
+    verified = await _verify(device, payload, timing, current, optional)
     if verified is not None:
         explain(*verified)
+        lost = tuple(ident for ident in optional if ident not in _ids(verified[1]))
+        if lost:
+            names = [_names(payload, (ident,)) for ident in lost]
+            emit(
+                "restore_skipped",
+                f"No longer on the iPhone, so left out: {', '.join(names)}.",
+                level=WARNING,
+                names=names,
+            )
         emit("verified", "Layout verified.", 5)
         return ApplyResult(APPLIED, backup, unconfirmed, False, tuple(events))
 

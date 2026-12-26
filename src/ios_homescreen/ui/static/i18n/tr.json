@@ -174,6 +174,7 @@
   "apply.to_home": "{count} uygulama ana ekrana geliyor.",
   "apply.to_library": "{count} uygulama Uygulama Arşivi'ne gidiyor, telefonda kurulu kalıyor.",
   "apply.removed_warning": { "one": "Uyguladıktan sonra bu widget'ı geri getirmenin tek yolu onu iPhone'da yeniden eklemek ya da yedeği geri yüklemek.", "other": "Uyguladıktan sonra bu widget'ları geri getirmenin tek yolu onları iPhone'da yeniden eklemek ya da yedeği geri yüklemek." },
+  "apply.crowded": "{page}. sayfa: Araç takımları ve simgeler bu sırayla sığmıyor. iPhone yerlerini değiştirebilir ya da yazma geri alınabilir. Araç takımlarını sayfanın başına taşımak işe yarar.",
   "apply.widgets_note": "Ne göstereceğini seçtiğin widget'lar yazmadan sonra varsayılan ayarlarına dönebilir.",
   "apply.gaps_note": "Simgeler arasındaki boşluklar korunmaz, gizli sayfalar da yeniden görünür. iPhone ikisini de bildirmediği için yazma bunları koruyamaz.",
   "apply.safety_backup": "Yedek",
@@ -201,6 +202,7 @@
   "job.nothing_written": "Yukarıdaki adımlarda yazıldığı söylenmiyorsa telefona hiçbir şey yazılmadı.",
   "job.reread_failed": "Telefon sonradan okunamadı: {reason}. Telefondan oku'ya bas.",
   "job.apply_anyway": "Yine de uygula",
+  "job.anyway_changes": "Yine de uygularsan telefonun şu anki hâline göre şunlar değişir:",
   "job.open_backups": "Yedekleri aç",
   "job.working": "Çalışıyor...",
 
@@ -214,6 +216,13 @@
   "backups.items": "{count} öğe",
   "backups.ask": "Bu yedek telefona yazılsın mı?",
   "backups.restore_more": "Geri yükle...",
+  "backups.checking": "Nelerin değişeceğini görmek için telefon okunuyor...",
+  "backups.changes": "Bu yedeği geri yüklemek telefonda şunları değiştirir:",
+  "backups.unchanged": "Telefon zaten bu yedekteki gibi görünüyor.",
+  "backups.other_device": "Bu yedek başka bir iPhone'da alındı: {device}.",
+  "backups.skipped": "Artık iPhone'da olmadığı için atlanıyor: {names}.",
+  "backups.uncertain": "Şu anda ana ekranda olmadıkları için geri gelmeyebilir: {names}.",
+  "backups.kept": "Yedekten daha yeni ve yalnızca iPhone'da silinebildiği için sonda tutuluyor: {names}.",
 
   "remove.button": "Widget'ı kaldır",
   "remove.title": "{name} adlı widget kaldırılsın mı?",
@@ -228,6 +237,8 @@
   "reread.text": "Değişikliklerin henüz uygulanmadı. Telefonu okumak onların yerine telefonda şu an ne varsa onu getirir.",
   "reread.keep": "Düzenlemeye devam et",
   "reread.discard": "At ve oku",
+  "sort.title": "Tüm sayfalar birlikte sıralansın mı?",
+  "sort.text": "Uygulamalar sayfalar arasında yer değiştirir. iPhone'da gizli sayfaların varsa oradaki uygulamalar görünenlere karışır, çünkü IconShuffle hangi sayfaların gizli olduğunu göremez. Sayfayı sonradan yeniden gizlemek bunu geri almaz. Uygula'ya basana kadar hiçbir şey yazılmaz.",
 
   "import.label": "Düzeni içe aktar",
   "import.title": "{file} dosyasında {count} widget eksik",
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "Dosya okunamadı.",
   "toast.imported": "Düzen dosyası içe aktarıldı.",
   "toast.sorted": "A'dan Z'ye sıralandı.",
+  "toast.maybe_twice": "{name} ana ekranda zaten bir simgeye sahip olabilir: “{other}”. Uygulamadan önce telefona bak, yoksa iki simge olabilir.",
   "toast.folders_made": { "one": "Uygulamalar 1 klasöre ayrıldı.", "other": "Uygulamalar {count} klasöre ayrıldı." },
   "toast.to_library": "{name} Uygulama Arşivi'ne gidiyor.",
   "toast.many_to_library": { "one": "1 uygulama Uygulama Arşivi'ne gidiyor.", "other": "{count} uygulama Uygulama Arşivi'ne gidiyor." },
@@ -435,6 +447,15 @@
     "Son okumadan sonra telefonda bir şeylerin yeri değişmiş, bu yüzden hiçbir şey yazılmadı.",
     "Telefonu yeniden oku (buradaki düzenlemelerin gider) ya da telefondaki mevcut düzenin üzerine yazmak için yine de uygula."
   ],
+  "error.restore_changed.title": "iPhone'daki ana ekran değişmiş",
+  "error.restore_changed.steps": [
+    "Yedeğin neleri değiştireceği gösterildikten sonra değişti, bu yüzden hiçbir şey yazılmadı.",
+    "Yedekler'i aç ve yeni listeyi görmek için yedeği yeniden seç."
+  ],
+  "error.device_changed.title": "Farklı bir iPhone bağlı",
+  "error.device_changed.steps": [
+    "Daha önce okuduğun iPhone'u bağla ya da önce bu telefonu oku."
+  ],
   "error.showcase.title": "Vitrin modu yazmaz",
   "error.showcase.steps": [
     "Telefonu değiştirmek için düzenleyiciyi --showcase olmadan başlat."
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "Cihaz yazmayı onaylamadı. Bu tek başına hata değil; kontrol ediliyor.",
   "event.widgets_reflowed": "iOS sayfayı sıkışık tutmak için widget'ları sayfa içinde kaydırdı: {names}.",
   "event.webclips_added": "iOS daha önce göstermediği web kısayollarını ana ekrana koydu: {names}.",
+  "event.restore_skipped": "Artık iPhone'da olmadığı için atlanıyor: {names}.",
+  "event.restore_kept": "Yedekten daha yeni ve yalnızca iPhone'da silinebildiği için sonda tutuluyor: {names}.",
   "event.verifying": "Doğrulamak için düzen yeniden okunuyor...",
   "event.verified": "Düzen doğrulandı.",
   "event.rolling_back": "Yeni düzen doğrulanamadı. Yedeğe geri dönülüyor...",

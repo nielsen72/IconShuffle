@@ -174,6 +174,7 @@
   "apply.to_home": { "other": "{count} 个 App 将出现在主屏幕上。" },
   "apply.to_library": { "other": "{count} 个 App 将移到 App资源库，仍保持安装。" },
   "apply.removed_warning": { "other": "应用后，要找回这些小组件，只能在 iPhone 上重新添加，或恢复备份。" },
+  "apply.crowded": "第 {page} 页：小组件和图标按这个顺序放不下。iPhone 可能会移动它们，或者写入会被回滚。把小组件移到页面最前面会有帮助。",
   "apply.widgets_note": "你设置过显示内容的小组件，在写入后可能会恢复为默认设置。",
   "apply.gaps_note": "图标之间的空位不会保留，隐藏的页面会重新显示：iPhone 不报告这两项信息，因此写入时无法保留。",
   "apply.safety_backup": "备份",
@@ -201,6 +202,7 @@
   "job.nothing_written": "除非上面的步骤另有说明，否则没有写入任何内容。",
   "job.reread_failed": "写入后读取手机失败：{reason}。请使用“从手机读取”。",
   "job.apply_anyway": "仍然应用",
+  "job.anyway_changes": "如果仍然应用，与手机现在的状态相比会有以下变化：",
   "job.open_backups": "打开备份",
   "job.working": "正在处理…",
 
@@ -214,6 +216,13 @@
   "backups.items": { "other": "{count} 项" },
   "backups.ask": "要把这份备份写入手机吗？",
   "backups.restore_more": "恢复…",
+  "backups.checking": "正在读取手机，查看会有哪些变化…",
+  "backups.changes": "恢复这个备份会在手机上带来以下变化：",
+  "backups.unchanged": "手机已经和这个备份一致。",
+  "backups.other_device": "这个备份来自另一部 iPhone：{device}。",
+  "backups.skipped": "已不在 iPhone 上，因此略过：{names}。",
+  "backups.uncertain": "目前不在主屏幕上，可能无法恢复：{names}。",
+  "backups.kept": "比备份更新，且只能在 iPhone 上移除，因此保留在末尾：{names}。",
 
   "remove.button": "移除小组件",
   "remove.title": "要移除“{name}”小组件吗？",
@@ -228,6 +237,8 @@
   "reread.text": "你的改动尚未应用。重新读取会用手机上的当前布局替换它们。",
   "reread.keep": "继续编辑",
   "reread.discard": "放弃并读取",
+  "sort.title": "要将所有页面一起排序吗？",
+  "sort.text": "应用会在页面之间移动。如果 iPhone 上有隐藏的页面，其中的应用会混入可见页面，因为 IconShuffle 看不出哪些页面是隐藏的。之后再次隐藏该页面也无法还原。在你点按应用之前，不会写入任何内容。",
 
   "import.label": "导入布局",
   "import.title": { "other": "{file} 中缺少 {count} 个小组件" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "无法读取该文件。",
   "toast.imported": "已导入布局文件。",
   "toast.sorted": "已按 A–Z 排序。",
+  "toast.maybe_twice": "“{name}”可能已在主屏幕上有图标：“{other}”。请在应用前查看手机，否则可能出现两个。",
   "toast.folders_made": { "other": "已将 App 放入 {count} 个文件夹。" },
   "toast.to_library": "“{name}”将移到 App资源库。",
   "toast.many_to_library": { "other": "{count} 个 App 将移到 App资源库。" },
@@ -435,6 +447,15 @@
     "上次读取后有人在手机上移动了图标，因此没有写入任何内容。",
     "重新从手机读取（这里的编辑会丢失），或选择仍然应用，覆盖手机上的当前布局。"
   ],
+  "error.restore_changed.title": "iPhone 上的主屏幕已改变",
+  "error.restore_changed.steps": [
+    "在向你显示备份带来的变化之后，主屏幕又有改变，因此没有写入任何内容。",
+    "打开“备份”，重新选择该备份以查看新的列表。"
+  ],
+  "error.device_changed.title": "连接的是另一部 iPhone",
+  "error.device_changed.steps": [
+    "请连接之前读取的 iPhone，或先读取这一部。"
+  ],
   "error.showcase.title": "展示模式不会写入",
   "error.showcase.steps": [
     "要修改手机，请不带 --showcase 启动编辑器。"
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "设备没有确认写入。这本身不算错误，正在检查。",
   "event.widgets_reflowed": "iOS 在页面内移动了小组件，以保持页面紧凑：{names}。",
   "event.webclips_added": "iOS 在主屏幕上放入了之前未显示的 Web快捷方式：{names}。",
+  "event.restore_skipped": "已不在 iPhone 上，因此略过：{names}。",
+  "event.restore_kept": "比备份更新，且只能在 iPhone 上移除，因此保留在末尾：{names}。",
   "event.verifying": "正在重新读取布局以进行校验…",
   "event.verified": "布局已校验。",
   "event.rolling_back": "无法校验新布局。正在回滚到备份…",

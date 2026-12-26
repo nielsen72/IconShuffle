@@ -174,6 +174,7 @@
   "apply.to_home": { "one": "{count} app vai para a tela inicial.", "many": "{count} apps vão para a tela inicial.", "other": "{count} apps vão para a tela inicial." },
   "apply.to_library": { "one": "{count} app vai para a Biblioteca de Apps e continua instalado.", "many": "{count} apps vão para a Biblioteca de Apps e continuam instalados.", "other": "{count} apps vão para a Biblioteca de Apps e continuam instalados." },
   "apply.removed_warning": { "one": "Depois de aplicar, o único jeito de ter este widget de volta é adicioná-lo de novo no iPhone ou restaurar o backup.", "many": "Depois de aplicar, o único jeito de ter estes widgets de volta é adicioná-los de novo no iPhone ou restaurar o backup.", "other": "Depois de aplicar, o único jeito de ter estes widgets de volta é adicioná-los de novo no iPhone ou restaurar o backup." },
+  "apply.crowded": "Página {page}: os widgets e ícones não cabem nesta ordem. O iPhone pode movê-los, ou a gravação pode ser desfeita. Colocar os widgets no começo da página ajuda.",
   "apply.widgets_note": "Widgets em que você escolheu o que mostrar podem voltar à opção padrão depois da gravação.",
   "apply.gaps_note": "Espaços vazios entre os ícones não são mantidos, e páginas ocultas voltam a aparecer: o iPhone não informa nenhum dos dois, então uma gravação não consegue mantê-los.",
   "apply.safety_backup": "Backup",
@@ -201,6 +202,7 @@
   "job.nothing_written": "Nada foi gravado, a não ser que as etapas acima digam o contrário.",
   "job.reread_failed": "A leitura do celular depois da gravação falhou: {reason}. Use Ler do iPhone.",
   "job.apply_anyway": "Aplicar mesmo assim",
+  "job.anyway_changes": "Se você aplicar mesmo assim, isto muda em relação a como o iPhone está agora:",
   "job.open_backups": "Abrir Backups",
   "job.working": "Trabalhando...",
 
@@ -214,6 +216,13 @@
   "backups.items": { "one": "{count} item", "many": "{count} itens", "other": "{count} itens" },
   "backups.ask": "Gravar este backup no celular?",
   "backups.restore_more": "Restaurar...",
+  "backups.checking": "Lendo o iPhone para ver o que muda...",
+  "backups.changes": "Restaurar este backup muda isto no iPhone:",
+  "backups.unchanged": "O iPhone já está como neste backup.",
+  "backups.other_device": "Este backup foi feito em outro iPhone: {device}.",
+  "backups.skipped": "Não estão mais no iPhone, por isso ficam de fora: {names}.",
+  "backups.uncertain": "Talvez não voltem, porque não estão na tela inicial agora: {names}.",
+  "backups.kept": "Mais novos que o backup e só removíveis no iPhone, por isso ficam no final: {names}.",
 
   "remove.button": "Remover widget",
   "remove.title": "Remover o widget {name}?",
@@ -228,6 +237,8 @@
   "reread.text": "Suas mudanças não foram aplicadas. Ler o celular troca elas pelo que está nele agora.",
   "reread.keep": "Continuar editando",
   "reread.discard": "Descartar e ler",
+  "sort.title": "Ordenar todas as páginas juntas?",
+  "sort.text": "Os apps mudam de página. Se você tem páginas ocultas no iPhone, os apps delas se misturam aos visíveis, porque o IconShuffle não consegue ver quais páginas estão ocultas. Ocultar a página de novo depois não desfaz isso. Nada é gravado até você aplicar.",
 
   "import.label": "Importar layout",
   "import.title": { "one": "{file} deixa de fora {count} widget", "many": "{file} deixa de fora {count} widgets", "other": "{file} deixa de fora {count} widgets" },
@@ -322,6 +333,7 @@
   "toast.file_unreadable": "Não foi possível ler esse arquivo.",
   "toast.imported": "Arquivo de layout importado.",
   "toast.sorted": "Em ordem de A a Z.",
+  "toast.maybe_twice": "{name} talvez já tenha um ícone na tela inicial: “{other}”. Confira no iPhone antes de aplicar, ou você pode ficar com dois.",
   "toast.folders_made": { "one": "Apps agrupados em 1 pasta.", "other": "Apps agrupados em {count} pastas." },
   "toast.to_library": "{name} vai para a Biblioteca de Apps.",
   "toast.many_to_library": { "one": "1 app vai para a Biblioteca de Apps.", "other": "{count} apps vão para a Biblioteca de Apps." },
@@ -435,6 +447,15 @@
     "Alguém mexeu no celular depois da última leitura, então nada foi gravado.",
     "Leia do iPhone de novo (suas edições aqui se perdem) ou aplique mesmo assim para substituir o layout atual do celular."
   ],
+  "error.restore_changed.title": "A tela inicial mudou no iPhone",
+  "error.restore_changed.steps": [
+    "Ela mudou depois que você viu o que o backup altera, então nada foi gravado.",
+    "Abra Backups e escolha o backup de novo para ver a nova lista."
+  ],
+  "error.device_changed.title": "Outro iPhone está conectado",
+  "error.device_changed.steps": [
+    "Conecte o iPhone lido antes ou leia este primeiro."
+  ],
   "error.showcase.title": "O modo vitrine não grava",
   "error.showcase.steps": [
     "Abra o editor sem --showcase para mudar o celular."
@@ -472,6 +493,8 @@
   "event.write_unconfirmed": "O aparelho não confirmou a gravação. Isso sozinho não é um erro; conferindo.",
   "event.widgets_reflowed": "O iOS moveu widgets dentro da página para mantê-la compacta: {names}.",
   "event.webclips_added": "O iOS colocou na tela inicial clipes da web que não mostrava antes: {names}.",
+  "event.restore_skipped": "Não estão mais no iPhone, por isso ficam de fora: {names}.",
+  "event.restore_kept": "Mais novos que o backup e só removíveis no iPhone, por isso ficam no final: {names}.",
   "event.verifying": "Lendo o layout de novo para conferir...",
   "event.verified": "Layout conferido.",
   "event.rolling_back": "Não foi possível conferir o novo layout. Voltando ao backup...",

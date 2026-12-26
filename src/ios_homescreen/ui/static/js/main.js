@@ -90,7 +90,7 @@ function TopBar() {
         <span>${t("top.read")}</span>
       </button>
       <${LayoutFileButtons} />
-      <button class="btn btn-ghost" disabled=${!state.draft || running} title=${t("top.sort_title")} onClick=${actions.sortAZ}>
+      <button class="btn btn-ghost" disabled=${!state.draft || running} title=${t("top.sort_title")} onClick=${() => actions.sortAZ()}>
         <svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h9M4 15h6" /></svg>
         <span>${t("top.sort")}</span>
       </button>
@@ -145,7 +145,7 @@ function App() {
     window.addEventListener("keydown", key);
     const leave = (event) => {
       const s = getState();
-      if (s.job?.state === "running" && s.job.kind !== "read") {
+      if (s.job?.state === "running" && !["read", "restore-preview"].includes(s.job.kind)) {
         event.preventDefault();
         event.returnValue = "";
       }

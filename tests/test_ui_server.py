@@ -17,7 +17,8 @@ from starlette.testclient import TestClient
 import samples
 from fakes import FakeSpringBoard
 from ios_homescreen.device import DeviceError
-from ios_homescreen.state import load_plist, same_layout, visible_apps
+from ios_homescreen.snapshots import make_backup
+from ios_homescreen.state import load_plist, same_layout, save_plist, visible_apps
 from ios_homescreen.transport import TransportError
 from ios_homescreen.ui.app import create_app
 from ios_homescreen.ui.session import MemoryIcons, Session, Settings
@@ -642,6 +643,85 @@ def test_apply_refuses_when_the_phone_changed_since_the_read(make_api):
     assert forced["result"]["status"] == "applied"
 
 
+NEW = "com.example.new"
+
+
+def _install_on_page_2(device) -> None:
+    device._installed[NEW] = {"name": "NewApp", "type": "User"}
+    device._state[2].append(samples.app(NEW, "NewApp"))
+
+
+def _apply(api, layout, **extra) -> dict:
+    assert api.post("/api/apply", {"layout": layout, **extra}).status_code == 202
+    return api.wait()
+
+
+def test_a_refused_apply_lists_what_applying_anyway_would_change(make_api):
+    device = phone()
+    api = make_api(device)
+    view = api.read()["read"]["view"]
+    layout, _ = edited(view)
+    _install_on_page_2(device)
+
+    refused = _apply(api, layout, base=view["fingerprint"])
+    again = _apply(api, layout, base=view["fingerprint"])
+
+    gone = {c["id"] for c in refused["error"]["changes"] if c["kind"] == "to_library"}
+    assert NEW in gone
+    assert again["error"]["code"] == "layout_changed"
+    assert device.writes == []
+
+
+def test_applying_anyway_covers_only_the_changes_that_were_shown(make_api):
+    device = phone()
+    api = make_api(device)
+    view = api.read()["read"]["view"]
+    layout, _ = edited(view)
+    device._state[1].reverse()
+    _apply(api, layout, base=view["fingerprint"])
+    _install_on_page_2(device)  # after the person saw the list
+
+    refused = _apply(api, layout, base=view["fingerprint"], force=True)
+    forced = _apply(api, layout, base=view["fingerprint"], force=True)
+
+    assert refused["error"]["code"] == "layout_changed"
+    assert NEW in {c.get("id") for c in refused["error"]["changes"]}
+    assert forced["result"]["status"] == "applied"
+
+
+@pytest.mark.parametrize("phone_changed", [True, False])
+def test_deleting_an_app_does_not_hide_changes_made_on_the_phone(make_api, phone_changed):
+    device = phone()
+    device._installed["com.example.gone"] = {"name": "Gone", "type": "User"}
+    api = make_api(device)
+    view = api.read()["read"]["view"]
+    layout, _ = edited(view)
+    if phone_changed:
+        _install_on_page_2(device)
+    api.post("/api/apps/delete", {"id": "com.example.gone"})
+    assert api.wait()["state"] == "done"
+
+    job = _apply(api, layout, base=view["fingerprint"])
+
+    if phone_changed:
+        assert job["error"]["code"] == "layout_changed"
+        assert device.writes == []
+    else:
+        assert job["result"]["status"] == "applied"
+
+
+def test_apply_refuses_another_iphone(make_api):
+    device = phone()
+    api = make_api(device)
+    layout, _ = edited(api.read()["read"]["view"])
+    device.info["udid"] = "OTHER"
+
+    job = _apply(api, layout, force=True)
+
+    assert job["error"]["code"] == "device_changed"
+    assert device.writes == []
+
+
 def test_apply_with_problems_is_refused_before_anything_runs(make_api):
     device = phone()
     api = make_api(device)
@@ -722,6 +802,65 @@ def test_backups_are_listed_and_restored(make_api):
 
     assert job["result"]["status"] == "applied"
     assert same_layout(asyncio.run(device.read_state()), samples.home_screen())
+
+
+def _saved_backup(tmp_path, state=None, info=None) -> str:
+    name = "backup-20261201-100000-000000.plist"
+    backup = make_backup(state or samples.home_screen(), device=info or phone().info)
+    save_plist(tmp_path / "data" / "backups" / name, backup)
+    return name
+
+
+def _preview(api, name) -> dict:
+    assert api.post("/api/backups/preview", {"name": name}).status_code == 202
+    return api.wait()["result"]
+
+
+def test_a_restore_is_previewed_without_writing(make_api, tmp_path):
+    device = phone(strict=True)
+    _install_on_page_2(device)
+    api = make_api(device)
+    api.read()
+
+    preview = _preview(api, _saved_backup(tmp_path))
+
+    assert [(c["kind"], c["id"]) for c in preview["changes"]] == [("to_library", NEW)]
+    assert preview["other_device"] is None
+    assert device.writes == []
+
+
+def test_a_restore_stops_when_the_phone_changed_since_the_preview(make_api, tmp_path):
+    device = phone()
+    device._state[1].reverse()
+    api = make_api(device)
+    api.read()
+    name = _saved_backup(tmp_path)
+    expected = _preview(api, name)["expected"]
+    _install_on_page_2(device)
+
+    api.post("/api/backups/restore", {"name": name, "expected": expected})
+
+    assert api.wait()["error"]["code"] == "restore_changed"
+    assert device.writes == []
+
+
+def test_a_backup_of_another_iphone_needs_a_yes(make_api, tmp_path):
+    device = phone()
+    device._state[1].reverse()
+    api = make_api(device)
+    api.read()
+    name = _saved_backup(tmp_path, info={"name": "Old iPhone", "udid": "OTHER"})
+
+    preview = _preview(api, name)
+    api.post("/api/backups/restore", {"name": name})
+    refused = api.wait()
+    writes = len(device.writes)
+    api.post("/api/backups/restore", {"name": name, "other_device": True})
+
+    assert preview["other_device"]["name"] == "Old iPhone"
+    assert refused["error"]["code"] == "device_changed"
+    assert writes == 0
+    assert api.wait()["result"]["status"] == "applied"
 
 
 @pytest.mark.parametrize("name", ["../x.plist", "/etc/passwd", ".hidden.plist", "nope.plist", ""])

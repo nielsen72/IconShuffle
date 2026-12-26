@@ -217,6 +217,9 @@ export function eventText(event, nameOf = (id) => id) {
     case "widgets_reflowed":
     case "webclips_added":
       return t(`event.${event.code}`, { names: names() });
+    case "restore_skipped":
+    case "restore_kept":
+      return t(`event.${event.code}`, { names: joinList(data.names || []) });
     case "uninstalling":
       return t("event.uninstalling", { name: data.name || "" });
     case "rollback_failed":

@@ -31,10 +31,12 @@ from ..icons import IconCache, WallpaperCache
 from ..model import describe, describe_changes, match_folders, to_document
 from ..paths import cache_dir
 from ..planner import LayoutError, Plan, load_layout, plan_layout
+from ..snapshots import device_of
 from ..sort import sort_view
 from ..state import (
     PAGE_CELLS,
     StateError,
+    fingerprint,
     is_folder,
     is_hidden_app,
     item_kind,
@@ -43,7 +45,7 @@ from ..state import (
 )
 from ..storage import find_backup, list_backups, save_pull
 from ..transport import Backend, Transport, TransportError
-from ..workflow import Timing
+from ..workflow import Timing, WorkflowError
 from . import showcase
 from .errors import friendly
 
@@ -80,6 +82,15 @@ class ShowcaseOnly(RuntimeError):
     """Showcase mode never writes to the phone."""
 
     code = showcase.SHOWCASE_CODE
+
+
+class LayoutChanged(WorkflowError):
+    """The phone changed since the read the edits were made on. ``changes`` is what
+    writing the edits would do to the phone as it is now."""
+
+    def __init__(self, message: str, changes: list[dict[str, Any]]) -> None:
+        super().__init__(message, code="layout_changed")
+        self.changes = changes
 
 
 class NoRead(RuntimeError):
@@ -251,6 +262,10 @@ class Session:
         self.icons: Any = icons or MemoryIcons()
         self.read: dict[str, Any] | None = None
         self.view: dict[str, Any] | None = None
+        self.bases: set[str] = set()
+        """Fingerprints of the reads whose edits can be written on top of ``read``: its own,
+        and earlier ones that differ only by what this session did itself (a deleted app)."""
+        self._reads = 0
         self.read_file: Path | None = None
         self.read_at: str | None = None
         self.device_info: dict[str, Any] | None = None
@@ -380,6 +395,8 @@ class Session:
             if not isinstance(exc, expected):
                 log.exception("%s failed", job.kind)
             job.error = friendly(exc)
+            if isinstance(exc, LayoutChanged):
+                job.error["changes"] = exc.changes
             if job.kind == "read":
                 self.last_error = job.error
             code = job.error["code"]
@@ -432,10 +449,21 @@ class Session:
                 await device.close()
         return {"read": name}
 
-    def _keep_read(self, snapshot: dict[str, Any], *, save: bool = True) -> Path | None:
+    def _keep_read(
+        self, snapshot: dict[str, Any], *, save: bool = True, own_change: bool = False
+    ) -> Path | None:
+        """Make ``snapshot`` the current read. ``own_change``: it differs from the last one
+        only by what this session did, so edits made on the last one still apply."""
         saved = save_pull(snapshot, self.settings.data_dir) if save else None
+        view = describe(snapshot)
+        if self.view is not None:
+            # Edits made on the last read name folders by its ids: keep them.
+            self._reads += 1
+            match_folders(self.view, view, prefix=f"read{self._reads}")
+        now = view["fingerprint"]
+        self.bases = {now, *(self.bases if own_change or now in self.bases else ())}
         self.read = snapshot
-        self.view = describe(snapshot)
+        self.view = view
         self.read_file = saved
         self.read_at = _now()
         self.last_error = None
@@ -655,15 +683,42 @@ class Session:
         return group_into_folders(layout, groups)
 
     def start_apply(
-        self, layout: Mapping[str, Any], remove: Iterable[str] = (), *, force: bool = False
+        self,
+        layout: Mapping[str, Any],
+        remove: Iterable[str] = (),
+        *,
+        force: bool = False,
+        base: str | None = None,
     ) -> Job:
+        """Write the edits. ``base`` is the fingerprint of the read they were made on.
+
+        When the phone changed since, the job fails with ``layout_changed`` and the list of
+        what the edits would do to it now. ``force`` says the person saw that list; it does
+        not cover changes made on the phone after it.
+        """
         self._refuse_in_showcase()
         plan, issues = self.plan(layout, remove)
         if plan is None:
             raise LayoutProblems(issues)
 
+        def changed() -> LayoutChanged:
+            return LayoutChanged(
+                "the phone's layout changed since the read these edits were made on; nothing "
+                "was written",
+                describe_changes(self.view or {}, layout),
+            )
+
         async def work(job: Job) -> dict[str, Any]:
-            return await self._write_job(job, "apply", plan.payload, force=force)
+            if base is not None and base not in self.bases and not force:
+                raise changed()
+            try:
+                return await self._write_job(
+                    job, "apply", lambda device, common: api.push(device, plan, **common)
+                )
+            except WorkflowError as exc:
+                if exc.code != "layout_changed":
+                    raise
+                raise changed() from exc
 
         return self._start("apply", work)
 
@@ -692,9 +747,9 @@ class Session:
         device = await self._connect(job.emit)
         handed_over = False
         try:
-            udid = ((self.read or {}).get("device") or {}).get("udid")
-            if udid != device.info.get("udid"):
-                raise api.DeviceError("a different iPhone is connected", code="device_changed")
+            self._check_same_phone(device)
+            # Changes made on the phone since the last read must not pass for this delete's.
+            before = fingerprint(await device.read_state())
             job.emit(Event("uninstalling", f"Deleting {name}...", data={"name": name}))
             failure: Exception | None = None
             try:
@@ -708,7 +763,7 @@ class Session:
                 if failure is not None:
                     raise failure from None
                 raise
-            self._keep_read(snapshot)
+            self._keep_read(snapshot, own_change=before in self.bases)
             if ident in snapshot["apps"]:
                 raise failure or api.DeviceError(f"{name} is still installed")
             handed_over = self._fetch_extras(device)
@@ -717,18 +772,89 @@ class Session:
                 await device.close()
         return {"deleted": ident}
 
-    def start_restore(self, name: str) -> Job:
+    def _check_same_phone(self, device: Any) -> None:
+        udid = ((self.read or {}).get("device") or {}).get("udid")
+        if udid != device.info.get("udid"):
+            raise api.DeviceError("a different iPhone is connected", code="device_changed")
+
+    @staticmethod
+    def _other_device(path: Path, device: Any) -> dict[str, str] | None:
+        """The iPhone the backup was made on, when that is not ``device``."""
+        recorded = device_of(path)
+        wanted, actual = recorded.get("udid"), device.info.get("udid")
+        return recorded if wanted and actual and wanted != actual else None
+
+    def start_restore_preview(self, name: str) -> Job:
+        """What restoring a backup would change on the phone as it is now. Writes nothing."""
         self._refuse_in_showcase()
         path = self.backup_path(name)
         target = api.load_backup(path)
 
         async def work(job: Job) -> dict[str, Any]:
-            return await self._write_job(job, "restore", target)
+            await self._release_icons()
+            device = await self._connect(job.emit)
+            handed_over = False
+            try:
+                job.emit(Event("reading", "Reading the home screen (read-only)..."))
+                current = await device.read_state()
+                apps = await device.installed_apps()
+                other = self._other_device(path, device)
+                handed_over = self.read is not None and self._fetch_extras(device)
+            finally:
+                if not handed_over:
+                    await device.close()
+            fitted = api.fit_to_phone(target, current, apps)
+            before = describe({"state": current, "apps": apps})
+            after = describe({"state": fitted.state, "apps": apps})
+            match_folders(before, after)
+            return {
+                "backup": path.name,
+                "expected": before["fingerprint"],
+                "changes": describe_changes(before, after),
+                "view": {"dock": after["dock"], "pages": after["pages"]},
+                "unchanged": same_layout(current, fitted.state),
+                "skipped": list(fitted.skipped),
+                "uncertain": list(fitted.uncertain),
+                "kept": list(fitted.kept),
+                "other_device": other,
+            }
+
+        return self._start("restore-preview", work)
+
+    def start_restore(
+        self, name: str, *, expected: str | None = None, other_device: bool = False
+    ) -> Job:
+        """Write a backup. ``expected`` is the preview's fingerprint: the phone must still
+        be as it was then. ``other_device`` allows a backup made on another iPhone."""
+        self._refuse_in_showcase()
+        path = self.backup_path(name)
+        target = api.load_backup(path)
+
+        async def write(device: Any, common: dict[str, Any]) -> api.ApplyResult:
+            if not other_device and self._other_device(path, device):
+                raise api.DeviceError(
+                    f"{path.name} was made on another iPhone", code="device_changed"
+                )
+            try:
+                return await api.restore(device, target, expected=expected, **common)
+            except WorkflowError as exc:
+                if exc.code != "layout_changed":
+                    raise
+                raise WorkflowError(
+                    "the phone's layout changed since the restore was previewed",
+                    code="restore_changed",
+                ) from exc
+
+        async def work(job: Job) -> dict[str, Any]:
+            return await self._write_job(job, "restore", write)
 
         return self._start("restore", work)
 
     async def _write_job(
-        self, job: Job, kind: str, target: dict[str, Any], *, force: bool = False
+        self,
+        job: Job,
+        kind: str,
+        write: Callable[[Any, dict[str, Any]], Awaitable[api.ApplyResult]],
     ) -> dict[str, Any]:
         self._refuse_in_showcase()
         await self._release_icons()
@@ -741,9 +867,15 @@ class Session:
                 "on_event": job.emit,
             }
             if kind == "apply":
-                result = await api.push(device, target, force=force, **common)
-            else:
-                result = await api.restore(device, target, **common)
+                self._check_same_phone(device)
+            try:
+                result = await write(device, common)
+            except WorkflowError as exc:
+                if kind == "apply" and exc.code == "layout_changed":
+                    # Show the edits against what is on the phone now.
+                    self._keep_read(await api.read_device(device))
+                    handed_over = self._fetch_extras(device)
+                raise
             outcome = {k: v for k, v in result.to_dict().items() if k != "events"}
             outcome["backup_name"] = result.backup.name
             job.emit(Event("rereading", "Reading the home screen again..."))

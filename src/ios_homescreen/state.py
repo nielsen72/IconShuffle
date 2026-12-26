@@ -133,16 +133,22 @@ def extra_icon_app(item: Any, apps: Mapping[str, Any]) -> str | None:
     """The app ``item`` is a second icon of, or ``None`` when it is something else.
 
     A web app another browser put on the home screen could have the same shape; one with a
-    name of its own is not a second icon of the browser.
+    name of its own is not a second icon of the browser. Apple's apps other than Safari
+    make no web apps, so there a different name is only the app's name in the phone's
+    language ("Kort" for Maps). A Safari item is a web app unless it is named Safari.
     """
-    if not is_extra_icon(item):
+    if not is_webapp(item):
         return None
     bundle = str(item["bundleIdentifier"])
     meta = apps.get(bundle)
     if not isinstance(meta, Mapping):
         return None
     name = _text(item.get("displayName"))
-    return bundle if name is None or name == meta.get("name") else None
+    if name is not None and name == meta.get("name"):
+        return bundle
+    if bundle == SAFARI:
+        return None
+    return bundle if name is None or bundle.startswith("com.apple.") else None
 
 
 def item_kind(item: Any) -> str:
