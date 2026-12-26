@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 — 2026-12-26
 
 - Editor: changes made on the iPhone since the last read are no longer lost without a word. Deleting an app while the draft had edits made the editor forget which read the edits came from, so the next Apply skipped the check. **Apply anyway** now lists what it changes on the phone as it is now, and stops again if the phone changes after that list. Apply also stops when a different iPhone is connected.
 - Editor: Restore reads the phone and lists what the backup would change before you confirm, and warns when the backup was made on another iPhone. It stops if the phone changes after the list was shown.
